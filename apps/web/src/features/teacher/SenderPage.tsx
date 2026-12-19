@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { bump } from '@ilmek/shared';
 import { BigButton } from '../../ui';
 import { useDefter, useRepo } from '../../store';
 import { QrDisplay } from '../qr';
 import { CompetencyMap } from './CompetencyMap';
+import { prepareForDeparture } from './departure';
 
 /**
  * E-01: Gönderen "Çıkışa hazırla". Baseline kopyası kaydedilir (E-05 farkı için), sonra QR üretilir.
@@ -27,14 +27,11 @@ export function SenderPage() {
   }
 
   const prepare = async () => {
-    const now = Math.floor(Date.now() / 1000);
     let saved = defter;
-    await update((d) => {
-      saved = bump({
-        ...d,
-        trip: { ...d.trip, phase: 'road', leftAt: d.trip.leftAt ?? now },
-      });
-      return saved;
+    const next = await prepareForDeparture(defter, () => repo.getSigningKey());
+    await update(() => {
+      saved = next;
+      return next;
     });
     await repo.saveBaseline(saved);
     setPrepared(true);
