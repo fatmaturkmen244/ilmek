@@ -74,13 +74,9 @@ test('imzadan sonra çocuk görev yapar: imza geçerli, ilerleme notu görünür
   await page.getByTestId('prepare-pack-button').click();
   await page.getByRole('button', { name: 'Başla' }).first().click();
   await finishTask(page);
-  // Görev sonucu IndexedDB'ye yazılana kadar dışa aktarılan kodda ilerleme görünmeyebilir
-  let code = '';
-  await expect(async () => {
-    code = await exportCode(page);
-    const dec = await decodeDefter(code);
-    expect(dec.ok && dec.hasPostSignProgress).toBe(true);
-  }).toPass({ timeout: 20_000 });
+  const code = await exportCode(page);
+  const dec = await decodeDefter(code);
+  expect(dec.ok && dec.hasPostSignProgress).toBe(true);
 
   const receiver = await (await browser.newContext()).newPage();
   await receive(receiver, code);

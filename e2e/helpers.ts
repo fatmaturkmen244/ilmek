@@ -72,9 +72,20 @@ export async function finishTask(page: Page): Promise<void> {
   await expect(done).toBeVisible();
 }
 
+/**
+ * Uygulama içi gezinme (SPA). Tam sayfa yüklemesi (page.goto) yarım kalan IndexedDB yazımını
+ * iptal edebilir; bir eylemden hemen sonra sayfa değiştirirken bunu kullan.
+ */
+export async function gotoInApp(page: Page, navTestId: string, path: string): Promise<void> {
+  const link = page.getByTestId(navTestId);
+  if (await link.isVisible()) await link.click();
+  else await page.goto(path);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
+}
+
 /** Ayarlar > Defteri Kaydet (QR) ile ILM1 kodunu okur. */
 export async function exportCode(page: Page): Promise<string> {
-  await page.goto('/ayarlar');
+  await gotoInApp(page, 'nav-settings', '/ayarlar');
   await page.getByTestId('settings-export-qr').click();
   const code = (await page.getByTestId('qr-code-text').textContent())?.trim() ?? '';
   expect(code).toMatch(/^ILM1:[0-9a-f]{8}\./);
