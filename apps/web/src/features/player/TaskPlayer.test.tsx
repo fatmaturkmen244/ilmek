@@ -45,7 +45,7 @@ describe('TaskPlayer', () => {
     expect(onDone).toHaveBeenCalledWith('ok');
   });
 
-  it('onDone kaydı tamamlanmadan task-complete ekranını göstermez', async () => {
+  it('onDone kaydı tamamlanana kadar data-saved="false" ve kaydediliyor durumunu gösterir', async () => {
     let resolveSave!: () => void;
     const onDone = vi.fn(
       () =>
@@ -59,11 +59,11 @@ describe('TaskPlayer', () => {
     fireEvent.click(screen.getByTestId('task-next-step'));
     fireEvent.click(screen.getByTestId('task-option-1'));
 
-    expect(screen.queryByTestId('task-complete')).toBeNull();
+    expect(screen.getByTestId('task-complete').getAttribute('data-saved')).toBe('false');
     resolveSave();
 
     await waitFor(() => {
-      expect(screen.getByTestId('task-complete')).toBeTruthy();
+      expect(screen.getByTestId('task-complete').getAttribute('data-saved')).toBe('true');
     });
   });
 

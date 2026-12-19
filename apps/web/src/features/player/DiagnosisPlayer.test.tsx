@@ -72,7 +72,7 @@ describe('DiagnosisPlayer', () => {
     ]);
   });
 
-  it('onDone kaydı tamamlanmadan diagnosis-complete ekranını göstermez', async () => {
+  it('onDone kaydı tamamlanana kadar data-saved="false" ve kaydediliyor durumunu gösterir', async () => {
     let resolveSave!: () => void;
     const onDone = vi.fn(
       () =>
@@ -85,11 +85,11 @@ describe('DiagnosisPlayer', () => {
     fireEvent.click(screen.getByTestId('diagnosis-option-1')); // t1-m doğru
     fireEvent.click(screen.getByTestId('diagnosis-option-1')); // t2-m doğru
 
-    expect(screen.queryByTestId('diagnosis-complete')).toBeNull();
+    expect(screen.getByTestId('diagnosis-complete').getAttribute('data-saved')).toBe('false');
     resolveSave();
 
     await waitFor(() => {
-      expect(screen.getByTestId('diagnosis-complete')).toBeTruthy();
+      expect(screen.getByTestId('diagnosis-complete').getAttribute('data-saved')).toBe('true');
     });
   });
 });
