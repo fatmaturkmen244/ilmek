@@ -5,6 +5,6 @@ import { App } from './App';
 describe('App kabuğu', () => {
   it('başlığı gösterir', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Yoldaş Sınıf' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'İlmek' })).toBeTruthy();
   });
 });

@@ -1,4 +1,6 @@
-# Yoldaş Sınıf
+# İlmek
+
+> "Eğitimin ilmeği kaçmasın." `docs/` altındaki belgelerde ürünün eski çalışma adı "Yoldaş Sınıf" geçer; ürünün adı İlmek'tir. Kod içindeki `@ys/*`, `YS1:`, `X-YS-Consent` ve `YolDefteriV1` adları sözleşmenin parçasıdır, ekip kararı olmadan değişmez.
 
 Göçer mevsimlik tarım işçisi çocuklarının öğrenme sürekliliğini taşıyan, YZ ile kişiselleştirilmiş, çevrimdışı çalışan Türkçe PWA + Node API.
 

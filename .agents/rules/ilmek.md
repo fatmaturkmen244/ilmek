@@ -1,4 +1,4 @@
-# Antigravity kuralları — Yoldaş Sınıf
+# Antigravity kuralları — İlmek
 
 Bu çalışma alanındaki her görevden önce kök `AGENTS.md` dosyasını oku ve uygula. Ardından `docs/00-PROJE-BAGLAMI.md`, `docs/02-SOZLESMELER.md`, `docs/01-GOREV-DAGILIMI.md` ve kendi `docs/prompts/KISI-N.md` dosyanı oku.
 

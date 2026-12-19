@@ -12,8 +12,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Yoldaş Sınıf',
-        short_name: 'Yoldaş',
+        name: 'İlmek',
+        short_name: 'İlmek',
         lang: 'tr',
         start_url: '/',
         display: 'standalone',

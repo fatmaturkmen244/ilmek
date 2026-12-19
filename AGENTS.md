@@ -1,4 +1,4 @@
-# AGENTS.md — Yoldaş Sınıf (tüm ajanlar için ortak kurallar)
+# AGENTS.md — İlmek (tüm ajanlar için ortak kurallar)
 
 Önce oku: `docs/00-PROJE-BAGLAMI.md`, `docs/02-SOZLESMELER.md`, `docs/01-GOREV-DAGILIMI.md`. Çelişkide 00 geçerlidir. Kişisel görev promptun `docs/prompts/KISI-N.md` içindedir.
 
