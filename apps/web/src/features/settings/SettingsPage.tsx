@@ -1,11 +1,11 @@
-// A-04 & A-06: Gizlilik paneli, YZ aç/kapat, cihazdaki veriyi sil, yedek/geri yükle (K4 stub + mergeDefter).
+// A-04 & A-06: Gizlilik paneli, YZ aç/kapat, cihazdaki veriyi sil, K4 QR yedek/geri yükle + mergeDefter.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mergeDefter, type VerifyStatus, type YolDefteriV1 } from '@ilmek/shared';
-import { DefterImportDialog, QrDisplay, VerifyBanner } from '../../app/k4Stubs';
 import { AYARLAR_METIN } from '../../app/metin';
 import { DEFAULT_SETTINGS, useAppStore, useDefter, useRepo, useSettings } from '../../store';
 import { BigButton, ConfirmDialog, PrivacyNote, Toast } from '../../ui';
+import { DefterImportDialog, QrDisplay, VerifyBanner, type ImportInfo } from '../qr';
 
 export function SettingsPage() {
   const navigate = useNavigate();
@@ -15,7 +15,10 @@ export function SettingsPage() {
 
   const [showQr, setShowQr] = useState(false);
   const [showImport, setShowImport] = useState(false);
-  const [lastImportStatus, setLastImportStatus] = useState<VerifyStatus | null>(null);
+  const [lastImport, setLastImport] = useState<{
+    status: VerifyStatus;
+    hasPostSignProgress: boolean;
+  } | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [toast, setToast] = useState<{ text: string; tone: 'info' | 'success' | 'warning' } | null>(
     null,
@@ -38,8 +41,8 @@ export function SettingsPage() {
     });
   };
 
-  const handleImported = async (imported: YolDefteriV1, status: VerifyStatus) => {
-    setLastImportStatus(status);
+  const handleImported = async (imported: YolDefteriV1, status: VerifyStatus, info: ImportInfo) => {
+    setLastImport({ status, hasPostSignProgress: info.hasPostSignProgress });
     if (defter && defter.id === imported.id) {
       const merged = mergeDefter(defter, imported);
       await replace(merged);
@@ -108,7 +111,12 @@ export function SettingsPage() {
         <h2 className="text-lg font-extrabold text-slate-950">{AYARLAR_METIN.yedekBaslik}</h2>
         <p className="text-sm text-slate-700">{AYARLAR_METIN.yedekAciklama}</p>
 
-        {lastImportStatus ? <VerifyBanner status={lastImportStatus} /> : null}
+        {lastImport ? (
+          <VerifyBanner
+            status={lastImport.status}
+            hasPostSignProgress={lastImport.hasPostSignProgress}
+          />
+        ) : null}
 
         <div className="flex flex-col gap-3 sm:flex-row">
           {defter ? (
@@ -139,7 +147,10 @@ export function SettingsPage() {
 
         {showQr && defter ? <QrDisplay defter={defter} /> : null}
         {showImport ? (
-          <DefterImportDialog onImported={(d, status) => void handleImported(d, status)} />
+          <DefterImportDialog
+            onImported={(d, status, info) => void handleImported(d, status, info)}
+            onClose={() => setShowImport(false)}
+          />
         ) : null}
       </section>
 
