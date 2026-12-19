@@ -34,7 +34,10 @@ export function TeacherHome() {
       {role === 'sender' && (
         <section className="space-y-3">
           <p className="text-lg">Çocuk yola çıkmadan önce defteri hazırlayın ve kodunu verin.</p>
-          <TLink to="/ogretmen/gonderen">Çıkışa hazırla</TLink>
+          <div className="flex flex-wrap gap-3">
+            <TLink to="/ogretmen/duzenle">Düzenle ve onayla</TLink>
+            <TLink to="/ogretmen/gonderen">Çıkışa hazırla</TLink>
+          </div>
         </section>
       )}
       {role === 'receiver' && (
