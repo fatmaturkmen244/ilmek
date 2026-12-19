@@ -13,6 +13,15 @@ describe('QrDisplay', () => {
     expect(screen.getByText(/Kod uzunluğu: \d+ karakter/)).toBeTruthy();
   });
 
+  it('ekrandaki QR 240 piksel (h-60) gösterilir; tam ekranda büyür', async () => {
+    render(<QrDisplay defter={fixtureDefter()} />);
+    const img = await screen.findByTestId('qr-image');
+    expect(img.className).toContain('h-60 w-60');
+    expect(img.className).not.toContain('h-72');
+    fireEvent.click(screen.getByTestId('qr-fullscreen'));
+    expect(img.className).toContain('h-screen w-screen');
+  });
+
   it('kodu panoya kopyalar (ILM1 önekli)', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });

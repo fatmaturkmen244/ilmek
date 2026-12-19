@@ -109,11 +109,11 @@ export function QrDisplay({ defter }: QrDisplayProps) {
             data-testid="qr-image"
             src={dataUrl}
             alt="Yol Defteri QR kodu"
-            className={`${full ? 'fixed inset-0 z-50 h-screen w-screen bg-white object-contain p-4' : 'h-72 w-72 max-w-full'} [image-rendering:pixelated]`}
+            className={`${full ? 'fixed inset-0 z-50 h-screen w-screen bg-white object-contain p-4' : 'h-60 w-60 max-w-full'} [image-rendering:pixelated]`}
             onClick={() => full && setFull(false)}
           />
         ) : (
-          <p className="h-72 w-72 text-center text-lg">QR hazırlanıyor…</p>
+          <p className="h-60 w-60 text-center text-lg">QR hazırlanıyor…</p>
         )}
       </div>
       {full && (
