@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyTaskResult,
   bump,
   decodeDefter,
   encodeDefter,
@@ -29,7 +30,8 @@ describe('prepareForDeparture', () => {
 
   it('çocuk imzadan sonra gerçekten görev yaptıysa uyarı korunur', async () => {
     const { d, key } = await approved();
-    const progressed = bump(d, T0 + 300);
+    // Gerçek öğrenci aktivitesi (görev) + bump; boş bump ilerleme sayılmaz (hasPostSignProgress)
+    const progressed = bump(applyTaskResult(d, 'g1', 'k1', 'ok', T0 + 300), T0 + 300);
     const out = await prepareForDeparture(progressed, async () => key, T0 + 600);
     expect(hasPostSignProgress(out)).toBe(true);
     expect(out.sig?.signedAt).toBe(T0);
