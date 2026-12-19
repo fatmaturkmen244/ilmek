@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit",
-    "eval:ai": "echo \"B-07 eval betiği henüz yok (K2, M3)\""
+    "eval:ai": "tsx tools/eval/run.ts"
   },
   "dependencies": {
     "@ilmek/shared": "workspace:*",

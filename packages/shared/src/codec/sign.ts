@@ -110,10 +110,16 @@ export async function verifyDefter(d: YolDefteriV1): Promise<VerifyStatus> {
 }
 
 /**
- * İmzadan sonra deftere ilerleme (görev/teşhis) işlendi mi: `updatedAt > sig.signedAt`.
- * Alan öğretmen "öğretmen onaylı + sonrasında öğrenci yeni görev tamamladı" bilgisini görür.
- * İmza yoksa false. Gönderen, imzayı bump()'tan SONRA atmalıdır.
+ * İmzadan sonra gerçek öğrenci aktivitesi var mı: `tasks.recent` içinde `at > sig.signedAt` olan
+ * bir görev ya da kaynağı `task`/`diagnosis` olup `at > sig.signedAt` olan bir konu.
+ * Yalnızca `updatedAt`'e bakılmaz: içerik değiştirmeyen bir `bump()` (ör. baseline kaydı) yanlış
+ * "onaydan sonra yeni görev" uyarısı üretmesin. İmza yoksa false.
  */
 export function hasPostSignProgress(d: YolDefteriV1): boolean {
-  return d.sig !== undefined && d.updatedAt > d.sig.signedAt;
+  if (!d.sig) return false;
+  const signedAt = d.sig.signedAt;
+  return (
+    d.tasks.recent.some((r) => r.at > signedAt) ||
+    d.topics.some((t) => (t.source === 'task' || t.source === 'diagnosis') && t.at > signedAt)
+  );
 }

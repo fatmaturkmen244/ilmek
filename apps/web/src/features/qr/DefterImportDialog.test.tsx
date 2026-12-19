@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { decodeDefter, bump } from '@ilmek/shared';
+import { applyTaskResult, decodeDefter, bump } from '@ilmek/shared';
 import { DefterImportDialog } from './DefterImportDialog';
 import { DECODE_ERROR_TEXT } from './labels';
 import { codeOf, fixtureDefter, signedDefter, T0 } from './testFixture';
@@ -35,7 +35,8 @@ describe('DefterImportDialog (kod yapıştır)', () => {
   it('imzadan sonra ilerleme işlendiyse bunu bildirir', async () => {
     const onImported = vi.fn();
     render(<DefterImportDialog onImported={onImported} />);
-    const d = bump(await signedDefter(), T0 + 500);
+    // İmzadan sonra gerçek öğrenci aktivitesi (görev) + bump; boş bump artık ilerleme sayılmaz
+    const d = bump(applyTaskResult(await signedDefter(), 'g1', 'k1', 'ok', T0 + 500), T0 + 500);
     paste(await codeOf(d));
     await waitFor(() => expect(onImported).toHaveBeenCalled());
     expect(onImported.mock.calls[0]?.[1]).toBe('signed_valid');
