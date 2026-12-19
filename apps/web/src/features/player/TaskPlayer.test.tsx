@@ -56,4 +56,39 @@ describe('TaskPlayer', () => {
     });
     expect(onFlagged).toHaveBeenCalledWith('task-test-1');
   });
+
+  it('metin içeren Türkçe görevinde mini kontrol sorusu gelince metni ekranda tutar', () => {
+    const readingTask: MicroTask = {
+      ...TEST_TASK,
+      taskId: 'task-turkce-1',
+      title: 'Kısa Metni Anlayalım',
+      steps: [
+        {
+          kind: 'explain',
+          passage: 'Ali parka gitti, mavi bir top buldu.',
+          text: 'Önce kısa metni dikkatle okuyalım.',
+        },
+        {
+          kind: 'example',
+          text: 'Metindeki renge dikkat edelim.',
+        },
+      ],
+      check: {
+        stem: 'Top ne renkti?',
+        options: ['Kırmızı', 'Mavi', 'Sarı'],
+        correctIndex: 1,
+        explainShort: 'Metinde topun mavi olduğu yazıyor.',
+      },
+    };
+
+    render(<TaskPlayer task={readingTask} onDone={vi.fn()} />);
+
+    fireEvent.click(screen.getByTestId('task-next-step'));
+    fireEvent.click(screen.getByTestId('task-next-step'));
+
+    expect(screen.getByTestId('task-check-stem').textContent).toContain('Top ne renkti?');
+    expect(screen.getByTestId('task-check-passage').textContent).toContain(
+      'Ali parka gitti, mavi bir top buldu.',
+    );
+  });
 });
