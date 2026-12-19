@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { VerifyStatus, YolDefteriV1 } from '@ilmek/shared';
 import { DefterImportDialog, VerifyBanner, type ImportInfo } from '../qr';
 import { BigButton } from '../../ui';
-import { useDefter } from '../../store';
+import { useDefter, useRepo } from '../../store';
 import { CompetencyMap } from './CompetencyMap';
+import { DiffBand } from './DiffBand';
 import { FirstDayCard } from './FirstDayCard';
 import { planReceive } from './receive';
 
@@ -16,7 +17,19 @@ interface Loaded {
 /** E-01/A-03: Alan öğretmen defteri okur, İlk Gün Kartını görür, isterse cihaza kaydeder. */
 export function ReceiverPage() {
   const { defter: existing, replace } = useDefter();
+  const repo = useRepo();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [baseline, setBaseline] = useState<YolDefteriV1 | null | undefined>(undefined);
+
+  const loadedId = loaded?.defter.id;
+  useEffect(() => {
+    if (!loadedId) return;
+    let live = true;
+    void repo.getBaseline(loadedId).then((b) => live && setBaseline(b));
+    return () => {
+      live = false;
+    };
+  }, [repo, loadedId]);
   const [saved, setSaved] = useState<'idle' | 'saved' | 'confirm'>('idle');
 
   const save = async (force = false) => {
@@ -36,6 +49,7 @@ export function ReceiverPage() {
       {!loaded ? (
         <DefterImportDialog
           onImported={(defter, status, info) => {
+            setBaseline(undefined);
             setLoaded({ defter, status, info });
             setSaved('idle');
           }}
@@ -46,6 +60,10 @@ export function ReceiverPage() {
             status={loaded.status}
             hasPostSignProgress={loaded.info.hasPostSignProgress}
           />
+          {/* E-05: bu cihazda çıkış kaydı varsa (gönderen öğretmen), ya da dönüş kodu ise fark bandı */}
+          {(baseline || loaded.defter.trip.returnedAt) && baseline !== undefined && (
+            <DiffBand baseline={baseline} current={loaded.defter} />
+          )}
           <FirstDayCard defter={loaded.defter} />
           <CompetencyMap defter={loaded.defter} />
 
