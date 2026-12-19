@@ -5,7 +5,6 @@ import {
   DiagnosticKitRequestSchema,
   HandoffSummaryRequestSchema,
   YolDefteriV1Schema,
-  encodeDefter,
   safeTitle,
   type YolDefteriV1,
 } from './index.js';
@@ -86,11 +85,5 @@ describe('safeTitle', () => {
   it('e-posta ve satır sonunu reddeder', () => {
     expect(safeTitle(60).safeParse('a@b.com').success).toBe(false);
     expect(safeTitle(60).safeParse('satır\nsonu').success).toBe(false);
-  });
-});
-
-describe('M1 fonksiyonları', () => {
-  it('henüz uygulanmadı, açık hata verir', () => {
-    expect(() => encodeDefter(fixture)).toThrow(/NOT_IMPLEMENTED/);
   });
 });
