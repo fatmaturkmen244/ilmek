@@ -8,7 +8,7 @@ import { BigButton, ConfirmDialog, ProgressDots } from '../../ui';
 
 export interface TaskPlayerProps {
   task: MicroTask;
-  onDone: (result: TaskResult) => void;
+  onDone: (result: TaskResult) => void | Promise<void>;
   onFlagged?: (taskId: string) => void;
 }
 
@@ -21,13 +21,15 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
   const [attempts, setAttempts] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [finished, setFinished] = useState(false);
   const [flagDialogOpen, setFlagDialogOpen] = useState(false);
 
   const isCheckStep = stepIdx >= task.steps.length;
   const currentStep = !isCheckStep ? task.steps[stepIdx] : null;
 
-  const handleChooseOption = (idx: 0 | 1 | 2) => {
+  const handleChooseOption = async (idx: 0 | 1 | 2) => {
+    if (saving || finished) return;
     speech.stop();
     setSelectedIdx(idx);
     const nextAttempts = attempts + 1;
@@ -36,12 +38,22 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
     if (idx === task.check.correctIndex) {
       const result: TaskResult = nextAttempts === 1 ? 'ok' : 'partial';
       setFeedback(task.check.explainShort);
-      setFinished(true);
-      onDone(result);
+      setSaving(true);
+      try {
+        await onDone(result);
+        setFinished(true);
+      } finally {
+        setSaving(false);
+      }
     } else if (nextAttempts >= 2) {
       setFeedback(`${GOREV_METIN.tekrarDeneNot} ${task.check.explainShort}`);
-      setFinished(true);
-      onDone('retry');
+      setSaving(true);
+      try {
+        await onDone('retry');
+        setFinished(true);
+      } finally {
+        setSaving(false);
+      }
     } else {
       setFeedback(GOREV_METIN.tekrarDeneNot);
     }
@@ -203,14 +215,23 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
               {feedback}
             </p>
           ) : null}
+          {saving ? (
+            <p
+              role="status"
+              className="rounded-2xl border border-blue-700 bg-blue-50 p-3 text-sm font-bold text-blue-950"
+            >
+              Kaydediliyor...
+            </p>
+          ) : null}
           <div className="space-y-3 pt-1">
             {task.check.options.map((opt, idx) => (
               <BigButton
                 key={`${task.taskId}-opt-${idx}`}
                 variant={selectedIdx === idx ? 'primary' : 'secondary'}
                 fullWidth
+                disabled={saving}
                 icon={['A', 'B', 'C'][idx]}
-                onClick={() => handleChooseOption(idx as 0 | 1 | 2)}
+                onClick={() => void handleChooseOption(idx as 0 | 1 | 2)}
                 data-testid={`task-option-${idx}`}
               >
                 {opt}

@@ -7,11 +7,12 @@ import { BigButton, ProgressDots, ReviewBadge } from '../../ui';
 
 export interface DiagnosisPlayerProps {
   kit: DiagKit;
-  onDone: (answers: DiagAnswer[]) => void;
+  onDone: (answers: DiagAnswer[]) => void | Promise<void>;
 }
 
 export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
   const [answers, setAnswers] = useState<DiagAnswer[]>([]);
+  const [saving, setSaving] = useState(false);
   const [completed, setCompleted] = useState(false);
   const speech = useSpeech();
 
@@ -29,17 +30,33 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
     return Math.min(totalTopics - 1, doneTopics.size);
   }, [answers, kit.items, totalTopics]);
 
-  const handleChoose = (chosen: 0 | 1 | 2) => {
-    if (!currentItem) return;
+  const handleChoose = async (chosen: 0 | 1 | 2) => {
+    if (!currentItem || saving || completed) return;
     speech.stop();
     const nextAnswers: DiagAnswer[] = [...answers, { itemId: currentItem.itemId, chosen }];
     setAnswers(nextAnswers);
     const nextItem = planNextItem(kit, nextAnswers);
     if (!nextItem) {
-      setCompleted(true);
-      onDone(nextAnswers);
+      setSaving(true);
+      try {
+        await onDone(nextAnswers);
+        setCompleted(true);
+      } finally {
+        setSaving(false);
+      }
     }
   };
+
+  if (saving) {
+    return (
+      <section
+        role="status"
+        className="space-y-3 rounded-3xl border-2 border-blue-700 bg-blue-50 p-6 text-center"
+      >
+        <p className="text-lg font-extrabold text-blue-950">Yanıtların kaydediliyor...</p>
+      </section>
+    );
+  }
 
   if (completed || !currentItem) {
     return (
@@ -130,7 +147,8 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
               variant="secondary"
               fullWidth
               icon={['A', 'B', 'C'][idx]}
-              onClick={() => handleChoose(choice)}
+              disabled={saving}
+              onClick={() => void handleChoose(choice)}
               data-testid={`diagnosis-option-${idx}`}
             >
               {opt}
