@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm -r --parallel --filter @ilmek/api --filter @ilmek/web dev",
+    "start": "pnpm --filter @ilmek/web build && NODE_ENV=production pnpm --filter @ilmek/api start",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings=0",
