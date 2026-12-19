@@ -3,6 +3,7 @@ import LZString from 'lz-string';
 import {
   QR_HARD_LIMIT_CHARS,
   QR_PREFIX,
+  applyDiagnosis,
   applyTaskResult,
   bump,
   hasPostSignProgress,
@@ -309,6 +310,41 @@ describe('imza ve doğrulama durumu', () => {
     expect(dec).toMatchObject({ ok: true, status: 'signed_valid', hasPostSignProgress: true });
     expect(dec.ok && dec.defter.topics[0]?.state).toBe('in_progress');
     expect(hasPostSignProgress(makeDefter())).toBe(false);
+  });
+
+  it('hasPostSignProgress: içerik değiştirmeyen bump yanlış uyarı vermez; teşhis ve öğretmen ayrımı', async () => {
+    const { pair, kid } = await generateSigningKey();
+    const signed = await signDefter(
+      makeDefter({
+        handoff: { lines: ['a', 'b'], status: 'approved', origin: 'ai', approvedAt: T0 + 100 },
+      }),
+      pair,
+      kid,
+      T0 + 100,
+    );
+    // baseline kaydı gibi boş bump: updatedAt > signedAt ama aktivite yok
+    const bumped = bump(signed, T0 + 900);
+    expect(bumped.updatedAt).toBeGreaterThan(T0 + 100);
+    expect(hasPostSignProgress(bumped)).toBe(false);
+    expect(await decodeDefter(encodeDefter(bumped).code)).toMatchObject({
+      status: 'signed_valid',
+      hasPostSignProgress: false,
+    });
+    // imzadan sonra teşhis → true
+    const diag = applyDiagnosis(
+      signed,
+      [{ topicId: 'm4-kesir', state: 'in_progress', confidence: 0.55 }],
+      T0 + 200,
+    );
+    expect(hasPostSignProgress(diag)).toBe(true);
+    // öğretmen düzeltmesi öğrenci aktivitesi sayılmaz
+    const teacher = {
+      ...signed,
+      topics: signed.topics.map((t) => ({ ...t, source: 'teacher' as const, at: T0 + 300 })),
+    };
+    expect(hasPostSignProgress(teacher)).toBe(false);
+    // imzadan önceki görev kaydı sayılmaz (fixture'daki T0+10 görevi)
+    expect(hasPostSignProgress(signed)).toBe(false);
   });
 
   it('öğretmen özeti düzeltirse taslağa döner, eski imza düşer', async () => {

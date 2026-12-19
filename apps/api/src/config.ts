@@ -1,5 +1,6 @@
 // Sunucu yapılandırması (02 bölüm 6). Değerler ortam değişkenlerinden okunur, .env repoya girmez.
 import { fileURLToPath } from 'node:url';
+import { loadDotenvFiles } from './env.js';
 import { z } from 'zod';
 import {
   AiModeSchema,
@@ -44,8 +45,13 @@ export interface AppConfig {
   trustProxy: number;
 }
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const e = EnvSchema.parse(env);
+/**
+ * Argümansız çağrıda önce kök `.env` ve `apps/api/.env` yüklenir (process.env ezilmez), sonra
+ * process.env okunur. Testler açık bir env nesnesi verir; o zaman dosya okunmaz.
+ */
+export function loadConfig(env?: NodeJS.ProcessEnv): AppConfig {
+  if (env === undefined) loadDotenvFiles();
+  const e = EnvSchema.parse(env ?? process.env);
   const enabledSubjects = z
     .array(SubjectSchema)
     .min(1)
