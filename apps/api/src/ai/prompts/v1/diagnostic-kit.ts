@@ -8,7 +8,7 @@ Verideki her slot için TAM BİR soru yaz ve slotun ref değerini aynen kopyala.
 - Her soru yaklaşık 15 saniyede çözülebilsin. Sorular birbirinden farklı olsun.
 - format "visual" ise uygun sorularda emoji veya şekil kullan; "example" ise günlük bir örnek üzerinden sor; "steps" ise soruyu kısa parçalara böl.
 - limits içindeki kelime sınırlarını aşma: sentence cümle başına, stem soru kökü, passage metin için en çok kelime sayısıdır.
-- Slotta previousReject varsa önceki deneme o nedenle elendi; bu kez farklı bir soru yaz ve nedeni gider.
+- Slotta previousReject varsa önceki deneme o nedenle elendi; bu kez farklı bir soru yaz ve fix alanındaki düzeltmeyi uygula.
 - passage: Türkçe ve Fen Bilimleri için zorunlu, matematikte gerek yoksa null.
 
 ${QUESTION_RULES}

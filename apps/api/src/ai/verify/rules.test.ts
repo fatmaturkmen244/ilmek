@@ -112,3 +112,77 @@ describe('soru denetimi (kırmızı takım)', () => {
     expect(isReadable(s, 'stem', 5)).toBe(true);
   });
 });
+
+describe('meşru sorular haksız yere elenmez', () => {
+  it.each<[string, string, [string, string, string], string, string | null, boolean]>([
+    [
+      'basamaktaki rakam',
+      '345 sayısının onlar basamağında hangi rakam vardır?',
+      ['4', '3', '5'],
+      'Onlar basamağında 4 vardır.',
+      'basamak(345, 10)',
+      true,
+    ],
+    [
+      'yuvarlama',
+      '47 sayısı en yakın onluğa yuvarlanırsa kaç olur?',
+      ['50', '40', '45'],
+      '47 sayısı 50 sayısına daha yakındır.',
+      'yuvarla(47, 10)',
+      true,
+    ],
+    [
+      'Romen rakamını okuma',
+      'XII Romen rakamı hangi sayıyı gösterir?',
+      ['12', '11', '13'],
+      'X on, II iki demektir.',
+      '10 + 2',
+      true,
+    ],
+    [
+      'Romen rakamıyla yazma',
+      '7 sayısı Romen rakamıyla nasıl yazılır?',
+      ['VII', 'VI', 'VIII'],
+      '5 ile 2 yan yana gelince VII olur.',
+      '5 + 2',
+      false,
+    ],
+    [
+      'sıra sayısı',
+      '345 sayısında onlar basamağı hangisidir?',
+      ['Dört', 'Üç', 'Beş'],
+      'Sağdan 2. basamak onlar basamağıdır.',
+      null,
+      false,
+    ],
+    [
+      'şekil bilgisi',
+      'Bir karenin kaç kenarı vardır?',
+      ['4', '3', '5'],
+      'Karenin dört kenarı vardır.',
+      null,
+      false,
+    ],
+    [
+      'parantezli Romen rakamı',
+      '100 sayısı hangi harfle gösterilir?',
+      ['C', 'X', 'V'],
+      'Romen rakamlarında yüz (100 = C) harfiyle yazılır.',
+      null,
+      false,
+    ],
+  ])('%s', (_n, stem, options, explainShort, calc, recomputed) => {
+    const r = checkQuestion({ stem, options, correctIndex: 0, explainShort, calc }, ctx);
+    expect(r).toEqual({ ok: true, checks: recomputed ? ['schema', 'recompute'] : ['schema'] });
+  });
+
+  it('nicelik geçen soruda hesap hâlâ zorunludur', () => {
+    for (const stem of [
+      'Üç kuş ve iki kuş daha kaç eder?',
+      '🍎🍎🍎 kaç elma var?',
+      'V Romen rakamı kaçtır?',
+    ]) {
+      expect(verdict({ stem, calc: null })).toBe('recompute');
+    }
+  });
+});

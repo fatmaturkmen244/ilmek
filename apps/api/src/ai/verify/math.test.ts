@@ -20,6 +20,9 @@ describe('evaluate', () => {
     ['ekok(4, 6)', '12'],
     ['kok(144)', '12'],
     ['mod(17, 5)', '2'],
+    ['basamak(345, 10)', '4'],
+    ['yuvarla(45, 10)', '50'],
+    ['yuvarla(149, 100)', '100'],
     ['12 ÷ 4 × 3', '9'],
     ['10 - 3 - 2', '5'],
   ])('%s = %s', (src, out) => expect(calc(src)).toBe(out));
@@ -36,6 +39,7 @@ describe('evaluate', () => {
     '3 = 3',
     '2a',
     'mod(5, 0)',
+    'basamak(345, 20)',
   ])('geçersiz: %s', (src) => expect(evaluate(src)).toBeNull());
 });
 

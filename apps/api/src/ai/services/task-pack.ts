@@ -38,6 +38,7 @@ const rawTask = z.object({
     .max(3),
   check: rawQuestion,
 });
+const MIN_TASKS = 3;
 const envelope = z.object({ tasks: z.array(z.unknown()) });
 
 /** Tercih edilen anlatım biçimi yalnızca prompttan umulmaz, çıktıda da aranır. */
@@ -71,6 +72,12 @@ async function generate(deps: ServiceDeps, req: TaskPackRequest): Promise<TaskPa
     subject,
     refs: [...slots.keys()],
     observer: deps.observer,
+    label: 'görev paketi',
+    // Sözleşme 3-5 göreve izin verir: en az 3 doğrulanmış görev varsa paket yeterlidir.
+    selectSufficient: (accepted) => {
+      const refs = [...slots.keys()].filter((r) => accepted.has(r));
+      return refs.length >= MIN_TASKS ? refs : null;
+    },
     generate: async (open) => {
       const out = await deps.llm.generator.generateJson({
         system: taskPackPrompt(prefs.format),

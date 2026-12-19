@@ -237,7 +237,7 @@ describe('doğrulama hattı uçtan uca (kırmızı takım)', () => {
     ['denetçi yanıt vermedi', { reviewer: () => ({ reviews: [] }) }],
   ])('%s → VERIFICATION_FAILED, eksik paket yok, önbellek boş', async (_n, overrides) => {
     const { post, llm } = setup(overrides);
-    const res = await post(KIT, bodies[KIT]);
+    const res = await post(KIT, { ...bodies[KIT], topics: topics.slice(0, 1) });
     expect(res.status).toBe(422);
     expect(res.body).toEqual({
       error: { code: 'VERIFICATION_FAILED', retryable: true, message: expect.any(String) },
@@ -248,9 +248,54 @@ describe('doğrulama hattı uçtan uca (kırmızı takım)', () => {
 
   it('metne dayanmayan Türkçe sorusu elenir', async () => {
     const { post } = setup({ solver: verdicts({ fromPassage: false }, 'answers') });
-    expect((await post(KIT, { ...bodies[KIT], subject: 'turkce' })).body.error.code).toBe(
-      'VERIFICATION_FAILED',
+    const body = { ...bodies[KIT], subject: 'turkce', topics: topics.slice(0, 1) };
+    expect((await post(KIT, body)).body.error.code).toBe('VERIFICATION_FAILED');
+  });
+
+  // s1-s2 ilk konunun, s3-s4 ikinci konunun orta ve kolay sorularıdır.
+  const breakRefs = (schema: string, key: string, refs: string[], patch: object): Overrides => ({
+    [schema]: (out) => ({
+      [key]: (out[key] as Items).map((it) =>
+        refs.includes(it.ref as string) ? { ...it, ...patch } : it,
+      ),
+    }),
+  });
+
+  it('kit: doğrulanamayan konu tamamen çıkar, geri kalan yeterliyse teslim edilir', async () => {
+    const { post } = setup(breakRefs('diagnostic_kit', 'items', ['s1', 's4'], { correctIndex: 1 }));
+    const res = await post(KIT, bodies[KIT]);
+    expect(res.status).toBe(200);
+    const kit = DiagKitSchema.parse(res.body);
+    expect([...new Set(kit.items.map((i) => i.topicId))]).toEqual(topics.slice(2).map((t) => t.id));
+    expect(kit.items).toHaveLength(8);
+    expect(kit.items.every((i) => i.verification.solverAgrees)).toBe(true);
+  });
+
+  it('kit: konuların yarısından azı tamamsa VERIFICATION_FAILED', async () => {
+    const refs = ['s1', 's3', 's5', 's7'];
+    const { post } = setup(breakRefs('diagnostic_kit', 'items', refs, { correctIndex: 1 }));
+    expect((await post(KIT, bodies[KIT])).body.error.code).toBe('VERIFICATION_FAILED');
+  });
+
+  it('paket: en az 3 doğrulanmış görev varsa teslim edilir, yoksa hata', async () => {
+    const bad = (refs: string[]) => breakRefs('task_pack', 'tasks', refs, { title: 'Tarlada' });
+    const ok = await setup(bad(['s1', 's2'])).post(PACK, bodies[PACK]);
+    expect(TaskPackSchema.parse(ok.body).tasks).toHaveLength(3);
+    const few = await setup(bad(['s1', 's2', 's3'])).post(PACK, { ...bodies[PACK], grade: 6 });
+    expect(few.body.error.code).toBe('VERIFICATION_FAILED');
+    const short = await setup(bad(['s1'])).post(PACK, { ...bodies[PACK], phase: 'return' });
+    expect(short.body.error.code).toBe('VERIFICATION_FAILED');
+  });
+
+  it('elenme nedeni loglanır, soru metni loglanmaz', async () => {
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await setup(breakRefs('diagnostic_kit', 'items', ['s1'], { correctIndex: 1 })).post(
+      KIT,
+      bodies[KIT],
     );
+    const text = log.mock.calls.flat().join('\n');
+    expect(text).toContain('teşhis kiti: tur 1, elenen 1 (recompute×1)');
+    expect(text).not.toMatch(/Kesirler|kaçtır/);
   });
 
   it('yalnızca reddedilen öğe, nedeni bildirilerek yeniden üretilir', async () => {

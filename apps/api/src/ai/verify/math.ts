@@ -52,6 +52,19 @@ const FUNCS: Record<string, (args: Rational[]) => Rational> = {
     if (!x) throw new Error('eksik değer');
     return rat(isqrt(x.n), isqrt(x.d));
   },
+  /** basamak(345, 10): onlar basamağındaki rakam */
+  basamak: ([x, place]) => {
+    if (!x || !place) throw new Error('eksik değer');
+    const p = int(place);
+    if (!/^10*$/.test(String(p))) throw new Error('geçersiz basamak');
+    return rat((abs(int(x)) / p) % 10n);
+  },
+  /** yuvarla(47, 10): en yakın onluk */
+  yuvarla: ([x, unit]) => {
+    if (!x || !unit || int(unit) <= 0n || int(x) < 0n) throw new Error('eksik değer');
+    const u = int(unit);
+    return rat(((int(x) + u / 2n) / u) * u);
+  },
   mod: ([x, y]) => {
     if (!x || !y || int(y) === 0n) throw new Error('eksik değer');
     return rat(((int(x) % int(y)) + int(y)) % int(y));

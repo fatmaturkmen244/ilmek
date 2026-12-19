@@ -19,7 +19,7 @@ KİŞİSELLEŞTİRME
 - phase "return" ise görev okuldaki derslere yeniden ısınma gibi olsun. Çocuğun nerede olduğundan veya yolculuktan söz etme.
 - ${FORMAT_RULES[format]}
 - limits içindeki kelime sınırlarını aşma: sentence cümle başına, step bir adım, stem soru kökü, passage metin için en çok kelime sayısıdır.
-- Slotta previousReject varsa önceki deneme o nedenle elendi; bu kez farklı bir görev yaz ve nedeni gider.
+- Slotta previousReject varsa önceki deneme o nedenle elendi; bu kez farklı bir görev yaz ve fix alanındaki düzeltmeyi uygula.
 
 METİN
 - Türkçe ve Fen Bilimleri: en az bir adımda passage ver; check sorusu YALNIZCA bu metne dayansın. Matematikte passage gerekmiyorsa null yaz.

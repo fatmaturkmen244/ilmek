@@ -1,7 +1,7 @@
 import type { FormatPref, Subject } from '@ilmek/shared';
 
 /** Önbellek anahtarına girer: şablon değişince sürümü artır, eski paketler yeniden üretilir. */
-export const PROMPT_VERSION = 'v1';
+export const PROMPT_VERSION = 'v1.1';
 
 export const SUBJECT_NAMES: Record<Subject, string> = {
   matematik: 'Matematik',
@@ -34,7 +34,9 @@ export const QUESTION_RULES = `SORU KURALLARI
 - explainShort tek cümle olsun ve doğru cevabın nedenini olumlu dille söylesin.
 - Türkçe ve Fen Bilimleri: cevap YALNIZCA sorudan önce verilen passage metninden çıkarılabilmeli. Metin dışı bilgi gerektirme.
 - Matematik: cevap hesapla bulunuyorsa calc alanına sonucu veren işlemi yaz. calc yalnızca sayı, + - * / ^ ( ) ve
-  max, min, ebob, ekok, kok, mod işlevlerini içerir; ondalık ayırıcı noktadır, birim ve eşittir işareti yazılmaz.
-  Örnek: "3/4 - 1/4", "max(45, 54, 39)". Sorudaki sayıları kullan; yalnızca sonucu yazma.
+  max, min, ebob, ekok, kok, mod, basamak, yuvarla işlevlerini içerir; ondalık ayırıcı noktadır, birim ve eşittir işareti yazılmaz.
+  Örnek: "3/4 - 1/4", "max(45, 54, 39)", basamak değeri "4 * 10", onlar basamağındaki rakam "basamak(345, 10)",
+  en yakın onluğa yuvarlama "yuvarla(47, 10)", XII için "10 + 2". Sorudaki sayıları kullan; yalnızca sonucu yazma.
   Üç seçenek de sayıysa calc ZORUNLUDUR. Seçenekler sayı değilse calc null olsun.
+  Cevap işlemle bulunmuyorsa (ör. şekil bilgisi) seçenekleri sayı yerine sözcükle yaz: "dört", "üç", "beş".
 - Soru metinlerinde Türkçe sayı biçimi kullan: 3,5 ve 1.250. Aynı değere eşit iki seçenek yazma (1/2 ile 2/4 gibi).`;

@@ -19,9 +19,14 @@ export function readabilityLimits(grade: number, shortSteps = false) {
 
 const words = (text: string) => text.match(/[\p{L}\p{N}]+(?:[.,/'’][\p{L}\p{N}]+)*/gu)?.length ?? 0;
 
+/** "2. basamak" gibi sıra sayılarındaki nokta cümle bitirmez. */
+const withoutOrdinals = (text: string) => text.replace(/(\d)\.(?=\s+\p{Ll})/gu, '$1');
+
 /** Tam cümle sayısı; iki nokta yeni cümle başlatmaz. */
 export const sentenceCount = (text: string) =>
-  text.split(/[.!?…]+(?=\s|$)|\n+/u).filter((s) => words(s) > 0).length;
+  withoutOrdinals(text)
+    .split(/[.!?…]+(?=\s|$)|\n+/u)
+    .filter((s) => words(s) > 0).length;
 
 /** Uzunluk ölçümünde iki nokta ve noktalı virgül de soluklanma yeridir. */
 const phrases = (text: string) => text.split(/[.!?…:;]+(?=\s|$)|\n+/u);
