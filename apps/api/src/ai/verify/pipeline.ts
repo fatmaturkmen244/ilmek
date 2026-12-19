@@ -49,7 +49,7 @@ export async function runPipeline<T>(args: PipelineArgs<T>): Promise<T[]> {
   const accepted = new Map<string, T>();
   const acceptedStems = new Set<string>();
   const lastReject = new Map<string, RejectReason>();
-  const deadline = Date.now() + (args.deadlineMs ?? 150_000);
+  const deadline = Date.now() + (args.deadlineMs ?? 300_000);
 
   for (let round = 0; round <= MAX_REGENERATIONS && Date.now() < deadline; round++) {
     const open = refs.filter((r) => !accepted.has(r));

@@ -86,7 +86,7 @@ async function generate(deps: ServiceDeps, req: TaskPackRequest): Promise<TaskPa
         }),
         schemaName: 'task_pack',
         zod: envelope,
-        maxTokens: 12_000,
+        maxTokens: 24_000,
       });
       return out.tasks as unknown[];
     },

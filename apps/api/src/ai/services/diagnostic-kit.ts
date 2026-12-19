@@ -65,7 +65,7 @@ async function generate(
         }),
         schemaName: 'diagnostic_kit',
         zod: envelope,
-        maxTokens: 12_000,
+        maxTokens: 24_000,
       });
       return out.items as unknown[];
     },
