@@ -1,7 +1,7 @@
 import type { FormatPref, Subject } from '@ilmek/shared';
 
 /** Önbellek anahtarına girer: şablon değişince sürümü artır, eski paketler yeniden üretilir. */
-export const PROMPT_VERSION = 'v1.2';
+export const PROMPT_VERSION = 'v1.3';
 
 export const SUBJECT_NAMES: Record<Subject, string> = {
   matematik: 'Matematik',

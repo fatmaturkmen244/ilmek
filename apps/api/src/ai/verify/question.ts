@@ -1,5 +1,6 @@
 import type { ItemVerification, Subject } from '@ilmek/shared';
 import { z } from 'zod';
+import { findWrongDrawing } from './drawing.js';
 import { evaluate, findWrongEquation, parseQuantity, sameValue } from './math.js';
 import { isReadable, sentenceCount } from './readability.js';
 import { findUnsafe } from './safety-rules.js';
@@ -14,6 +15,7 @@ export type RejectReason =
   | 'safety_rule'
   | 'readability'
   | 'format'
+  | 'wrong_drawing'
   | 'unsolved_example'
   | 'answer_shown'
   | 'duplicate'
@@ -92,6 +94,7 @@ export function checkQuestion(
     }
     // Sayı olmayan seçenekte (ör. "VII") calc yok sayılır: denetlenmiş gibi işaretlenmez, çözücüye kalır.
     if (findWrongEquation(q.explainShort)) return fail('equation');
+    if (findWrongDrawing(`${q.stem}\n${q.explainShort}`)) return fail('wrong_drawing');
   } else if (ctx.passages.length === 0) {
     return fail('passage');
   }

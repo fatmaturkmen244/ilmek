@@ -59,6 +59,8 @@ const REJECT_HINTS: Record<RejectReason, string> = {
   safety_rule: 'Metinde yasak bir konu veya ifade var; başka bir günlük örnek seç.',
   readability: 'Cümleler çok uzun veya explainShort birden çok cümle; kısalt.',
   format: 'Adım sayısı veya istenen anlatım biçimi tutmadı.',
+  wrong_drawing:
+    'Şekil sayısı yazılan sayıyla uyuşmuyor; şekilleri tek tek say veya en çok 10 nesnelik küçük sayı seç.',
   unsolved_example: 'Örnek çözülmemiş ("= ?" var); örneği ara adımlarıyla ve sonucuyla tamamla.',
   answer_shown:
     'Kontrol sorusunun işlemi ve sonucu adımlarda aynen geçiyor; soruda farklı sayılar kullan.',

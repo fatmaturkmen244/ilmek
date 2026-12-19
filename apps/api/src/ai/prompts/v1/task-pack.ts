@@ -30,9 +30,12 @@ ANLATIM KALİTESİ
 - "example" BAŞTAN SONA ÇÖZÜLMÜŞ olsun; ara adımları ve sonucu göster. Örnekte "= ?" bırakma.
 - "practice" çocuğa belirli sayılarla veya belirli bir cümleyle iş versin. "Kendi sorunu yaz" gibi ucu açık iş verme.
 - check sorusu örnekteki ve alıştırmadaki sayılardan FARKLI sayılar kullansın.
-- Emoji ve şekiller süs değil, anlatımın parçası olsun: gösterdikleri miktar metindeki sayıyla aynı olsun. Büyük sayılarda her şeklin kaç ettiğini yaz.
+- Emoji ve şekiller süs değil: gösterdikleri miktar metindeki sayıyla AYNI olsun, tek tek say.
+  Yalnızca 10 ve altındaki miktarları çiz, her şekil bir nesne olsun. Daha büyük sayıları çizme, adımları sayıyla yaz.
   Kötü: "12 + 23 = ? ●●●○"
-  İyi: "Onluk 🟦, birlik ● olsun. 12 → 🟦 ●●. 23 → 🟦🟦 ●●●. Birlikler: 2 + 3 = 5. Onluklar: 10 + 20 = 30. Toplam: 30 + 5 = 35."
+  İyi: "3 sepette 2'şer elma var: 🍎🍎 🍎🍎 🍎🍎. 2 + 2 + 2 = 6. Yani 3 × 2 = 6."
+  İyi: "12 + 23 için önce birlikleri topla: 2 + 3 = 5. Sonra onlukları topla: 10 + 20 = 30. Toplam: 30 + 5 = 35. ✅"
+- Görev ve kontrol sorusu topicTitle'daki beceriyle ilgili olsun.
 
 ${QUESTION_RULES}
 

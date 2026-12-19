@@ -9,6 +9,7 @@ import {
 import { z } from 'zod';
 import { PROMPT_VERSION, SUBJECT_NAMES } from '../prompts/v1/common.js';
 import { taskPackPrompt } from '../prompts/v1/task-pack.js';
+import { findWrongDrawing } from '../verify/drawing.js';
 import { findWrongEquation } from '../verify/math.js';
 import { type CheckResult, runPipeline } from '../verify/pipeline.js';
 import { checkQuestion, rawQuestion, shuffleOptions } from '../verify/question.js';
@@ -133,6 +134,8 @@ async function generate(deps: ServiceDeps, req: TaskPackRequest): Promise<TaskPa
       if (!res.ok) return res;
       if (subject === 'matematik' && steps.some((s) => findWrongEquation(s.text)))
         return { ok: false, reason: 'equation' };
+      if (steps.some((s) => findWrongDrawing(s.text)))
+        return { ok: false, reason: 'wrong_drawing' };
       if (hasUnsolvedExample(steps)) return { ok: false, reason: 'unsolved_example' };
       if (subject === 'matematik' && showsAnswer(steps, q))
         return { ok: false, reason: 'answer_shown' };
