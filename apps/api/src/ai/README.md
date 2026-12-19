@@ -5,7 +5,7 @@ Kaynak belgeler: `00-PROJE-BAGLAMI` bölüm 6-7, `02-SOZLESMELER` bölüm 5-7. R
 
 ## Ayarlar
 
-- `LLM_PROVIDER`: `gemini`, `openai` veya `anthropic`. `LLM_MODEL` zorunlu, varsayılan model yok.
+- `LLM_PROVIDER`: `gemini`, `openai`, `anthropic` veya `groq`. `LLM_MODEL` zorunlu, varsayılan model yok.
 - `LLM_VERIFIER_MODEL` boşsa `LLM_MODEL` kullanılır; farklı model önerilir.
 - `AI_MODE=live` anahtarsızsa hata döner, mock'a düşmez. Mock ve live önbellekleri ayrıdır.
 

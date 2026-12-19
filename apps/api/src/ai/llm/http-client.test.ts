@@ -16,6 +16,10 @@ const reply = {
     choices: [{ message: { content: t } }],
     usage: { prompt_tokens: 3, completion_tokens: 4 },
   }),
+  groq: (t: string) => ({
+    choices: [{ message: { content: t } }],
+    usage: { prompt_tokens: 3, completion_tokens: 4 },
+  }),
   anthropic: (t: string) => ({
     content: [{ type: 'text', text: t }],
     usage: { input_tokens: 3, output_tokens: 4 },
@@ -140,6 +144,27 @@ describe('HttpLlmClient', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('groq: yanıt boyutunu kısar, 400 ve 429 sonrası daha çok dener', async () => {
+    const { llm, fetchMock } = client(
+      [
+        () => json({}, 400),
+        () => new Response('{}', { status: 429, headers: { 'retry-after': '0.001' } }),
+        () => new Response('{}', { status: 429, headers: { 'retry-after': '0.001' } }),
+        () => json(reply.groq('{"a":4}')),
+      ],
+      'groq',
+    );
+    await expect(llm.generateJson({ ...args, maxTokens: 24_000 })).resolves.toEqual({ a: 4 });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)).max_completion_tokens).toBe(5_500);
+  });
+
+  it('groq: geçersiz anahtarda yeniden denemez', async () => {
+    const { llm, fetchMock } = client([() => json({}, 401)], 'groq');
+    await expect(llm.generateJson(args)).rejects.toMatchObject({ retryable: false });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('geçersiz anahtarda yeniden denemez', async () => {

@@ -55,6 +55,7 @@ export class HttpLlmClient implements LlmClient {
       rateLimitWaitMs = 20_000,
     } = this.opt;
     const spec = PROVIDER_SPECS[provider];
+    const maxRetries = spec.maxRetries ?? MAX_RETRIES;
     const req = spec.request({
       apiKey,
       model,
@@ -65,7 +66,7 @@ export class HttpLlmClient implements LlmClient {
     });
 
     let waitMs = 0;
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
       if (attempt > 0) await sleep(waitMs);
       waitMs = backoffMs * 2 ** attempt;
       let reason: string;
@@ -93,7 +94,9 @@ export class HttpLlmClient implements LlmClient {
         }
         reason = status === 429 ? 'kullanım sınırı (429)' : `durum ${status}`;
         // Anahtar, model adı veya istek hatası yeniden denemeyle düzelmez.
-        if (status >= 400 && status < 500 && status !== 408 && status !== 429) {
+        const retryable =
+          status === 408 || status === 429 || (status === 400 && spec.retryBadRequest);
+        if (status >= 400 && status < 500 && !retryable) {
           console.warn('[ai] sağlayıcı isteği reddetti', status);
           throw aiMisconfigured();
         }
@@ -101,7 +104,7 @@ export class HttpLlmClient implements LlmClient {
         if (err instanceof HttpError) throw err;
         reason = failureReason(stage, err);
       }
-      console.warn(`[ai] ${args.schemaName}: ${reason} (deneme ${attempt + 1}/${MAX_RETRIES + 1})`);
+      console.warn(`[ai] ${args.schemaName}: ${reason} (deneme ${attempt + 1}/${maxRetries + 1})`);
     }
     throw aiUnavailable();
   }
