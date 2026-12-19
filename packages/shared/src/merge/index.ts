@@ -10,6 +10,7 @@ import type {
   YolDefteriV1,
 } from '../defter/schema.js';
 import { nowSec } from '../time.js';
+import { signingPayload } from '../codec/canonical.js';
 
 export interface TopicChange {
   topicId: string;
@@ -40,10 +41,7 @@ const KEEP_RANK: Record<TopicState, number> = {
 };
 const HANDOFF_RANK: Record<HandoffSummary['status'], number> = { approved: 2, draft: 1, none: 0 };
 
-/**
- * İmzanın geçersizleştiği her değişiklikte çağrılır: imza düşer, onaylı özet taslağa iner.
- * Aksi halde imzasız ama "approved" defter `signature_invalid` görünürdü (E-04).
- */
+/** İmza düşer, onaylı özet taslağa iner (yeniden onay + imza gerekir). */
 function invalidateApproval(d: YolDefteriV1): YolDefteriV1 {
   const out = { ...d };
   delete out.sig;
@@ -55,11 +53,32 @@ function invalidateApproval(d: YolDefteriV1): YolDefteriV1 {
 }
 
 /**
- * rev+1, parentRev = eski rev, updatedAt = now. İçerik değiştiği için imza düşer ve onaylı
- * devir özeti taslağa iner (yeniden onay + imza gerekir).
+ * rev+1, parentRev = eski rev, updatedAt = now. Devir bloğuna ve imzaya dokunmaz: imza yalnızca
+ * devir bloğunu kapsadığı için görev/teşhis sonrası bump imzayı bozmaz.
  */
 export function bump(d: YolDefteriV1, now: number = nowSec()): YolDefteriV1 {
-  return { ...invalidateApproval(d), rev: d.rev + 1, parentRev: d.rev, updatedAt: now };
+  return { ...d, rev: d.rev + 1, parentRev: d.rev, updatedAt: now };
+}
+
+/**
+ * Öğretmen devir özetini veya not etiketlerini değiştirir: özet `draft` olur (origin
+ * teacher_edit), approvedAt ve eski imza düşer; yeniden onay + imza gerekir. rev artırmaz.
+ */
+export function reviseHandoff(
+  d: YolDefteriV1,
+  change: { lines?: [string, string]; noteTags?: NoteTag[] },
+): YolDefteriV1 {
+  const out: YolDefteriV1 = {
+    ...d,
+    handoff: {
+      lines: change.lines ?? d.handoff.lines,
+      status: 'draft',
+      origin: change.lines ? 'teacher_edit' : d.handoff.origin,
+    },
+    noteTags: change.noteTags ?? d.noteTags,
+  };
+  delete out.sig;
+  return out;
 }
 
 /** a, b'ye tercih edilirse pozitif. Öncelik: kaynak > evidenceCount > at. */
@@ -115,7 +134,8 @@ function mergeHandoff(newer: HandoffSummary, older: HandoffSummary): HandoffSumm
  * Konular: teacher > task > diagnosis > ai_draft, eşitse evidenceCount, sonra at.
  * Etiket, rota, ders: birleşim. Görevler: toplam = büyük olan, son görevler birleşip son 8.
  * Devir özeti: approved > draft > none. Diğer alanlar updatedAt'i yeni olandan.
- * Sonuç yeni bir sürümdür: rev = max+1, imza düşer.
+ * Sonuç yeni bir sürümdür: rev = max+1. Seçilen özetin imzası, birleşik devir bloğu imzalanan
+ * blokla aynıysa korunur; değilse imza düşer ve onaylı özet taslağa iner.
  */
 export function mergeDefter(a: YolDefteriV1, b: YolDefteriV1): YolDefteriV1 {
   if (a.id !== b.id) throw new Error('ID_MISMATCH');
@@ -124,6 +144,7 @@ export function mergeDefter(a: YolDefteriV1, b: YolDefteriV1): YolDefteriV1 {
   const older = aNewer ? b : a;
   const maxRev = Math.max(a.rev, b.rev);
   const handoff = mergeHandoff(newer.handoff, older.handoff);
+  const handoffSide = handoff === older.handoff ? older : newer;
   const note = newer.note ?? older.note;
   const merged: YolDefteriV1 = {
     ...newer,
@@ -141,6 +162,10 @@ export function mergeDefter(a: YolDefteriV1, b: YolDefteriV1): YolDefteriV1 {
     parentRev: maxRev,
     updatedAt: Math.max(a.updatedAt, b.updatedAt),
   };
+  delete merged.sig;
+  if (handoffSide.sig && signingPayload(merged) === signingPayload(handoffSide)) {
+    return { ...merged, sig: handoffSide.sig };
+  }
   return invalidateApproval(merged);
 }
 

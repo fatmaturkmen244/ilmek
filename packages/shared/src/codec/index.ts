@@ -5,17 +5,18 @@ import { QR_HARD_LIMIT_CHARS, QR_PREFIX, QR_TARGET_CHARS } from '../constants.js
 import { YolDefteriV1Schema, type TopicEntry, type YolDefteriV1 } from '../defter/schema.js';
 import { compact, CompactSchema, decompact } from './compact.js';
 import { crc32Hex } from './crc32.js';
-import { verifyDefter, type VerifyStatus } from './sign.js';
+import { hasPostSignProgress, verifyDefter, type VerifyStatus } from './sign.js';
 
 export {
   generateSigningKey,
+  hasPostSignProgress,
   keyIdFromPublicKey,
   exportPublicKeyCompact,
   signDefter,
   verifyDefter,
   type VerifyStatus,
 } from './sign.js';
-export { canonicalJson, signingPayload } from './canonical.js';
+export { canonicalJson, signedBlock, signingPayload } from './canonical.js';
 export { crc32Hex } from './crc32.js';
 
 export interface EncodeOptions {
@@ -32,7 +33,14 @@ export interface EncodeResult {
 }
 export type DecodeError = 'BAD_PREFIX' | 'BAD_CHECKSUM' | 'BAD_FORMAT' | 'BAD_SCHEMA' | 'TOO_LONG';
 export type DecodeResult =
-  { ok: true; defter: YolDefteriV1; status: VerifyStatus } | { ok: false; error: DecodeError };
+  | {
+      ok: true;
+      defter: YolDefteriV1;
+      status: VerifyStatus;
+      /** İmza var ve imzadan sonra ilerleme işlenmiş (updatedAt > sig.signedAt). */
+      hasPostSignProgress: boolean;
+    }
+  | { ok: false; error: DecodeError };
 
 function pack(d: YolDefteriV1, includeNote: boolean): string {
   const body = LZString.compressToEncodedURIComponent(JSON.stringify(compact(d, includeNote)));
@@ -73,20 +81,17 @@ const STEPS: Step[] = [
 ];
 
 /**
- * Defteri QR metnine çevirir. Hedef aşılırsa 02'deki sırayla kırpar.
- * İmzalı defterde hedef otomatik olarak sert sınırdır (1800), çünkü kırpma imzayı bozar.
- * İmzalı defter yine de kırpılırsa imza düşer ve onay "draft"a iner: kısmi veri onaylı gösterilmez.
+ * Defteri QR metnine çevirir. Hedef aşılırsa 02'deki sırayla kırpar. Kırpılanlar (görev geçmişi,
+ * konular, not) imza kapsamı dışındadır, imza geçerli kalır. Devir özeti ve etiketler kırpılmaz.
  * Kırpma sonrası da 1800 aşılıyorsa `Error('TOO_LONG')` fırlatır.
  */
 export function encodeDefter(d: YolDefteriV1, opt: EncodeOptions = {}): EncodeResult {
   const parsed = YolDefteriV1Schema.parse(d);
   const includeNote = opt.includeNote === true;
-  let working: YolDefteriV1 = includeNote ? parsed : { ...parsed };
+  let working: YolDefteriV1 = { ...parsed };
   if (!includeNote) delete working.note;
 
-  const target = parsed.sig
-    ? QR_HARD_LIMIT_CHARS
-    : Math.min(Math.max(1, opt.maxChars ?? QR_TARGET_CHARS), QR_HARD_LIMIT_CHARS);
+  const target = Math.min(Math.max(1, opt.maxChars ?? QR_TARGET_CHARS), QR_HARD_LIMIT_CHARS);
 
   let code = pack(working, includeNote);
   let truncated = false;
@@ -94,20 +99,7 @@ export function encodeDefter(d: YolDefteriV1, opt: EncodeOptions = {}): EncodeRe
     while (code.length > target) {
       const next = step(working);
       if (!next) break;
-      if (!truncated && next.sig) {
-        // ilk kırpmada imza ve onay geçersizleşir
-        const { approvedAt: _a, ...h } = next.handoff;
-        working = {
-          ...next,
-          handoff: {
-            ...h,
-            status: next.handoff.status === 'approved' ? 'draft' : next.handoff.status,
-          },
-        };
-        delete working.sig;
-      } else {
-        working = next;
-      }
+      working = next;
       truncated = true;
       code = pack(working, includeNote);
     }
@@ -144,5 +136,10 @@ export async function decodeDefter(input: string): Promise<DecodeResult> {
   if (!built) return { ok: false, error: 'BAD_FORMAT' };
   const parsed = YolDefteriV1Schema.safeParse(built);
   if (!parsed.success) return { ok: false, error: 'BAD_SCHEMA' };
-  return { ok: true, defter: parsed.data, status: await verifyDefter(parsed.data) };
+  return {
+    ok: true,
+    defter: parsed.data,
+    status: await verifyDefter(parsed.data),
+    hasPostSignProgress: hasPostSignProgress(parsed.data),
+  };
 }

@@ -71,22 +71,23 @@ export function decodeDefter(code: string): Promise<DecodeResult>;   // imza do�
 export function signDefter(d: YolDefteriV1, key: CryptoKeyPair, kid: string): Promise<YolDefteriV1>;
 ```
 
-Kodlama: kısa anahtarlı dizi/obje → JSON → `lz-string` `compressToEncodedURIComponent` → `ILM1:` + CRC32 (8 hex) + `.` + gövde. Sınır aşılırsa sıralı kırpma: önce `tasks.recent`, sonra `kazanılan` konular sayaca döner, sonra not, en son `devam eden`. Destek gereken konular asla kırpılmaz. İmza açık anahtarı `sig.pk` alanında taşınır (kompakt JWK `x.y`, base64url, 43+1+43 karakter); `decode` imzayı bununla doğrular. `kid` anahtar parmak izidir: SHA-256(`pk`) ilk 12 bayt, base64url (`keyIdFromPublicKey`); `signDefter` uyuşmayan `kid` ile hata verir. İmza hesabı `sig` ve `note` hariç kanonik JSON (sıralı anahtar) üzerindendir; not QR'a girmese de imza geçerli kalır.
+Kodlama: kısa anahtarlı dizi/obje → JSON → `lz-string` `compressToEncodedURIComponent` → `ILM1:` + CRC32 (8 hex) + `.` + gövde. Sınır aşılırsa sıralı kırpma: önce `tasks.recent`, sonra `kazanılan` konular sayaca döner, sonra not, en son `devam eden`. Destek gereken konular asla kırpılmaz. İmza açık anahtarı `sig.pk` alanında taşınır (kompakt JWK `x.y`, base64url, 43+1+43 karakter); `decode` imzayı bununla doğrular. `kid` anahtar parmak izidir: SHA-256(`pk`) ilk 12 bayt, base64url (`keyIdFromPublicKey`); `signDefter` uyuşmayan `kid` ile hata verir. İmza kapsamı YALNIZCA öğretmenin mühürlediği devir bloğudur: kanonik JSON `{ v, id, grade, subjects, handoff: { lines, status, origin, approvedAt }, noteTags }`. Görev/teşhis ilerlemesi (`topics`, `tasks`), not, rota ve tercihler imza dışındadır; bu yüzden çocuk yolda çalışırken imza geçerli kalır, blokta tek karakter değişimi `signature_invalid` olur.
+`applyTaskResult`, `applyDiagnosis` ve `bump` devir bloğuna ve `sig`'e dokunmaz. Öğretmen özeti veya etiketleri değiştirirse `reviseHandoff` özeti `draft` yapar ve eski imzayı düşürür. `DecodeResult` (ok) ayrıca `hasPostSignProgress: boolean` taşır (`updatedAt > sig.signedAt`; imza `bump()`'tan sonra atılmalı).
 
-Kırpma ayrıntıları (M1): ölçülmemiş konular, geçmişten sonra ve kazanılanlardan önce düşer; her grupta en eski `at` önce gider. Kırpılan konular sayaçta tutulmaz, `truncated: true` döner. Hedefe sığmayıp 1800'e sığan kod hedefi aşarak döner; 1800'e de sığmazsa `encodeDefter` `Error('TOO_LONG')` fırlatır. İmzalı defterde hedef otomatik 1800'dür; yine de kırpılırsa imza düşer ve onaylı özet `draft`a iner.
+Kırpma ayrıntıları (M1): ölçülmemiş konular, geçmişten sonra ve kazanılanlardan önce düşer; her grupta en eski `at` önce gider. Kırpılan konular sayaçta tutulmaz, `truncated: true` döner. Hedefe sığmayıp 1800'e sığan kod hedefi aşarak döner; 1800'e de sığmazsa `encodeDefter` `Error('TOO_LONG')` fırlatır. Kırpılan alanlar imza dışında olduğundan kırpma imzayı bozmaz; devir özeti ve etiketler kırpılmaz.
 
 Doğrulama durumu: imza geçerli → `signed_valid` (özet taslaksa `draft_unapproved`); imza geçersiz → `signature_invalid`; imza yok + özet `approved` → `signature_invalid` (elle değiştirilmiş onay); imza yok + `draft` → `draft_unapproved`; aksi halde `unsigned`. Ek yardımcılar: `verifyDefter(d)`, `generateSigningKey()` (çıkarılamaz anahtar + kid), `keyIdFromPublicKey(pk)`.
 
 ## 3. Birleştirme ve fark (K-05) — `packages/shared/src/merge/`
 
 ```ts
-export function bump(d: YolDefteriV1, now?: number): YolDefteriV1;            // rev+1, parentRev=eski rev, updatedAt; imza düşer, onaylı özet draft'a iner
+export function bump(d: YolDefteriV1, now?: number): YolDefteriV1;            // rev+1, parentRev=eski rev, updatedAt; devir bloğuna/imzaya dokunmaz
 export function mergeDefter(a: YolDefteriV1, b: YolDefteriV1): YolDefteriV1;   // aynı id zorunlu
 export interface DiffResult { tasksDone: number; improved: {topicId:string; title:string; from:TopicState; to:TopicState}[]; worsened: {...}[]; newTags: NoteTag[]; summaryChanged: boolean; }
 export function diffDefter(baseline: YolDefteriV1, current: YolDefteriV1): DiffResult;
 ```
 
-Konu çakışma önceliği: kaynak (`teacher` > `task` > `diagnosis` > `ai_draft`), eşitse `evidenceCount`, sonra `at`. Etiket, rota ve ders listeleri birleşir; `tasks.total` büyük olan, `recent` birleşip son 8; özet `approved` > `draft` > `none`; diğer alanlar `updatedAt`'i yeni olandan. Sonuç `rev = max+1`, imzasız. `diffDefter`'de `not_measured` olan ya da baseline'da olmayan konular iyileşen/kötüleşen sayılmaz.
+Konu çakışma önceliği: kaynak (`teacher` > `task` > `diagnosis` > `ai_draft`), eşitse `evidenceCount`, sonra `at`. Etiket, rota ve ders listeleri birleşir; `tasks.total` büyük olan, `recent` birleşip son 8; özet `approved` > `draft` > `none`; diğer alanlar `updatedAt`'i yeni olandan. Sonuç `rev = max+1`; birleşik devir bloğu seçilen özetin imzaladığı blokla aynıysa imza korunur, değilse düşer ve özet `draft`a iner. `diffDefter`'de `not_measured` olan ya da baseline'da olmayan konular iyileşen/kötüleşen sayılmaz.
 
 ## 4. Teşhis ve görev mantığı (B-02/B-04 mantığı) — `packages/shared/src/diagnosis/`
 

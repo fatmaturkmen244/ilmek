@@ -49,7 +49,8 @@ export async function generateSigningKey(): Promise<{ pair: CryptoKeyPair; kid: 
 }
 
 /**
- * Defteri imzalar (sig ve note hariç kanonik JSON). Var olan imza değiştirilir.
+ * Devir bloğunu imzalar (signedBlock: v, id, grade, subjects, handoff, noteTags). Var olan imza
+ * değiştirilir. signedAt = now; sonradan ilerleme `updatedAt > sig.signedAt` ile anlaşılır.
  * `kid` açık anahtarın parmak izi olmalı (keyIdFromPublicKey), değilse hata.
  */
 export async function signDefter(
@@ -106,4 +107,13 @@ export async function verifyDefter(d: YolDefteriV1): Promise<VerifyStatus> {
   if (d.handoff.status === 'approved') return 'signature_invalid';
   if (d.handoff.status === 'draft') return 'draft_unapproved';
   return 'unsigned';
+}
+
+/**
+ * İmzadan sonra deftere ilerleme (görev/teşhis) işlendi mi: `updatedAt > sig.signedAt`.
+ * Alan öğretmen "öğretmen onaylı + sonrasında öğrenci yeni görev tamamladı" bilgisini görür.
+ * İmza yoksa false. Gönderen, imzayı bump()'tan SONRA atmalıdır.
+ */
+export function hasPostSignProgress(d: YolDefteriV1): boolean {
+  return d.sig !== undefined && d.updatedAt > d.sig.signedAt;
 }

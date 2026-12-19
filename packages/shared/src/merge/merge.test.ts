@@ -22,10 +22,10 @@ describe('bump', () => {
     const b = bump(makeDefter({ rev: 3, parentRev: 2 }), T0 + 999);
     expect(b).toMatchObject({ rev: 4, parentRev: 3, updatedAt: T0 + 999 });
   });
-  it('imzayı düşürür ve onaylı özeti taslağa indirir', () => {
+  it('devir bloğuna ve imzaya dokunmaz', () => {
     const b = bump(makeDefter({ handoff: approved, sig: fakeSig }), T0);
-    expect(b.sig).toBeUndefined();
-    expect(b.handoff).toEqual({ lines: ['a', 'b'], status: 'draft', origin: 'teacher_edit' });
+    expect(b.sig).toEqual(fakeSig);
+    expect(b.handoff).toEqual(approved);
   });
   it('varsayılan zaman şimdi', () => {
     expect(bump(makeDefter()).updatedAt).toBeGreaterThan(T0);
@@ -140,7 +140,7 @@ describe('mergeDefter', () => {
     ]);
   });
 
-  it('devir özeti: approved > draft > none, eşit onayda yeni approvedAt; imza düşer', () => {
+  it('devir özeti: approved > draft > none, eşit onayda yeni approvedAt; blok aynıysa imza kalır', () => {
     const draft = {
       lines: ['d', 'd'] as [string, string],
       status: 'draft' as const,
@@ -149,10 +149,16 @@ describe('mergeDefter', () => {
     const a = makeDefter({ handoff: draft, updatedAt: T0 + 500 });
     const b = makeDefter({ handoff: approved, sig: fakeSig });
     const m = mergeDefter(a, b);
-    // onaylı özet seçilir ama birleşik içerik imzasız olduğu için taslağa iner
-    expect(m.handoff.lines).toEqual(['a', 'b']);
-    expect(m.handoff.status).toBe('draft');
-    expect(m.sig).toBeUndefined();
+    // onaylı özet seçilir; birleşik devir bloğu imzalananla aynı olduğu için imza korunur
+    expect(m.handoff).toEqual(approved);
+    expect(m.sig).toEqual(fakeSig);
+    // etiket birleşimi bloğu değiştirirse imza düşer ve özet taslağa iner
+    const m3 = mergeDefter(
+      makeDefter({ handoff: draft, noteTags: ['cekingen'], updatedAt: T0 + 500 }),
+      b,
+    );
+    expect(m3.sig).toBeUndefined();
+    expect(m3.handoff).toEqual({ lines: ['a', 'b'], status: 'draft', origin: 'teacher_edit' });
     const newerApproved = {
       ...approved,
       lines: ['yeni', 'yeni'] as [string, string],

@@ -27,10 +27,22 @@ export function canonicalJson(v: unknown): string {
 }
 
 /**
- * İmzalanan içerik: `sig` ve `note` hariç tüm defter. Not varsayılan olarak QR'a girmediği
- * için imzaya dahil edilmez (KR-5); not taşındığında da imzayı etkilemez.
+ * İmzalanan içerik: yalnızca öğretmenin onaylayıp mühürlediği sabit devir bloğu.
+ * Görev/teşhis ilerlemesi (topics, tasks) ve not imzanın dışındadır; böylece çocuk yolda
+ * çalışırken imza geçerli kalır. Bloktaki tek karakter değişimi imzayı bozar.
  */
+export function signedBlock(d: YolDefteriV1) {
+  const { lines, status, origin, approvedAt } = d.handoff;
+  return {
+    v: d.v,
+    id: d.id,
+    grade: d.grade,
+    subjects: d.subjects,
+    handoff: { lines, status, origin, approvedAt },
+    noteTags: d.noteTags,
+  };
+}
+
 export function signingPayload(d: YolDefteriV1): string {
-  const { sig: _sig, note: _note, ...rest } = d;
-  return canonicalJson(rest);
+  return canonicalJson(signedBlock(d));
 }

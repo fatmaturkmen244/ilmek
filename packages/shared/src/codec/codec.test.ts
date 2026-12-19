@@ -3,6 +3,10 @@ import LZString from 'lz-string';
 import {
   QR_HARD_LIMIT_CHARS,
   QR_PREFIX,
+  applyTaskResult,
+  bump,
+  hasPostSignProgress,
+  reviseHandoff,
   QR_TARGET_CHARS,
   crc32Hex,
   decodeDefter,
@@ -254,21 +258,74 @@ describe('imza ve doğrulama durumu', () => {
     expect(dec.ok && dec.defter.note).toBeUndefined();
   });
 
-  it('imzalı defterde tek karakter değişimi: signature_invalid', async () => {
+  it('imzalı devir bloğunda tek karakter değişimi: signature_invalid', async () => {
     const s = await signedApproved();
-    const tampered = {
+    const lines = {
       ...s,
       handoff: { ...s.handoff, lines: ['Satır biR', 'Satır iki'] as [string, string] },
     };
-    const dec = await decodeDefter(encodeDefter(tampered).code);
-    expect(dec.ok && dec.status).toBe('signature_invalid');
+    expect(await decodeDefter(encodeDefter(lines).code)).toMatchObject({
+      status: 'signature_invalid',
+    });
+    const tags = { ...s, noteTags: [...s.noteTags, 'cekingen' as const] };
+    expect(await decodeDefter(encodeDefter(tags).code)).toMatchObject({
+      status: 'signature_invalid',
+    });
+    const grade = { ...s, grade: 5 };
+    expect(await decodeDefter(encodeDefter(grade).code)).toMatchObject({
+      status: 'signature_invalid',
+    });
+  });
+
+  it('imza kapsamı dışındaki ilerleme (konu, görev) imzayı bozmaz', async () => {
+    const s = await signedApproved();
     const t2 = {
       ...s,
       topics: s.topics.map((t, i) => (i === 0 ? { ...t, state: 'mastered' as const } : t)),
     };
-    expect(
-      (await decodeDefter(encodeDefter(t2).code)).ok && (await decodeDefter(encodeDefter(t2).code)),
-    ).toMatchObject({ status: 'signature_invalid' });
+    expect(await decodeDefter(encodeDefter(t2).code)).toMatchObject({ status: 'signed_valid' });
+  });
+
+  it('öğretmen imzalar → çocuk görev yapar → signed_valid ve hasPostSignProgress', async () => {
+    const { pair, kid } = await generateSigningKey();
+    const approvedD = bump(
+      makeDefter({
+        handoff: {
+          lines: ['Güçlü yön', 'İpucu'],
+          status: 'approved',
+          origin: 'teacher_edit',
+          approvedAt: T0 + 50,
+        },
+      }),
+      T0 + 50,
+    );
+    const signed = await signDefter(approvedD, pair, kid, T0 + 50);
+    const fresh = await decodeDefter(encodeDefter(signed).code);
+    expect(fresh).toMatchObject({ ok: true, status: 'signed_valid', hasPostSignProgress: false });
+
+    const afterTask = bump(applyTaskResult(signed, 'g1', 'm4-kesir', 'ok', T0 + 500), T0 + 500);
+    expect(afterTask.sig).toEqual(signed.sig);
+    const dec = await decodeDefter(encodeDefter(afterTask).code);
+    expect(dec).toMatchObject({ ok: true, status: 'signed_valid', hasPostSignProgress: true });
+    expect(dec.ok && dec.defter.topics[0]?.state).toBe('in_progress');
+    expect(hasPostSignProgress(makeDefter())).toBe(false);
+  });
+
+  it('öğretmen özeti düzeltirse taslağa döner, eski imza düşer', async () => {
+    const s = await signedApproved();
+    const revised = reviseHandoff(s, { lines: ['Yeni satır', 'İki'] });
+    expect(revised.sig).toBeUndefined();
+    expect(revised.handoff).toEqual({
+      lines: ['Yeni satır', 'İki'],
+      status: 'draft',
+      origin: 'teacher_edit',
+    });
+    expect(await decodeDefter(encodeDefter(revised).code)).toMatchObject({
+      status: 'draft_unapproved',
+    });
+    const tagsOnly = reviseHandoff(s, { noteTags: ['ek_sure'] });
+    expect(tagsOnly.handoff.origin).toBe(s.handoff.origin);
+    expect(tagsOnly.noteTags).toEqual(['ek_sure']);
   });
 
   it('başka anahtarın pk değeri ile değiştirilen imza: signature_invalid', async () => {
@@ -312,20 +369,8 @@ describe('imza ve doğrulama durumu', () => {
     await expect(signDefter(makeDefter(), pair, 'yanlis-kid')).rejects.toThrow('KID_MISMATCH');
   });
 
-  it('imzalı defter 1800e kadar kırpılmaz; kırpılırsa imza düşer ve onay taslağa iner', async () => {
+  it('imzalı büyük defter kırpılınca imza geçerli kalır', async () => {
     const { pair, kid } = await generateSigningKey();
-    const mid = await signDefter(
-      makeDefter({
-        ...typicalDefter(),
-        handoff: { lines: ['a', 'b'], status: 'approved', origin: 'ai', approvedAt: T0 },
-      }),
-      pair,
-      kid,
-    );
-    const midEnc = encodeDefter(mid, { maxChars: 200 });
-    expect(midEnc.truncated).toBe(false);
-    expect(await decodeDefter(midEnc.code)).toMatchObject({ status: 'signed_valid' });
-
     const big = await signDefter(
       {
         ...bigDefter(),
@@ -338,8 +383,7 @@ describe('imza ve doğrulama durumu', () => {
     expect(enc.truncated).toBe(true);
     expect(enc.length).toBeLessThanOrEqual(QR_HARD_LIMIT_CHARS);
     const dec = await decodeDefter(enc.code);
-    expect(dec).toMatchObject({ ok: true, status: 'draft_unapproved' });
-    expect(dec.ok && dec.defter.sig).toBeUndefined();
-    expect(dec.ok && dec.defter.handoff.approvedAt).toBeUndefined();
+    expect(dec).toMatchObject({ ok: true, status: 'signed_valid' });
+    expect(dec.ok && dec.defter.sig).toEqual(big.sig);
   });
 });
