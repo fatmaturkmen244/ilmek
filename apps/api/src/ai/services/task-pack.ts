@@ -51,6 +51,27 @@ export function matchesFormat(
   return steps.some((s) => /\p{Extended_Pictographic}|[\u2500-\u25FF\u2B00-\u2BFF]/u.test(s.text));
 }
 
+const numbersIn = (text: string) => text.match(/\d+(?:[.,]\d+)*/g) ?? [];
+
+/** Sonucu boş bırakılmış örnek hiçbir şey öğretmez. */
+export function hasUnsolvedExample(steps: Pick<TaskStep, 'kind' | 'text'>[]): boolean {
+  return steps.some((s) => s.kind === 'example' && /=\s*(?:\?|_|…|\.{2,}|□|$)/u.test(s.text));
+}
+
+/** Kontrol sorusunun sayıları ve cevabı tek bir adımda birlikte geçiyorsa soru ölçmez, kopyalatır. */
+export function showsAnswer(
+  steps: Pick<TaskStep, 'text'>[],
+  check: { stem: string; options: readonly string[]; correctIndex: number },
+): boolean {
+  const asked = numbersIn(check.stem);
+  const answer = numbersIn(check.options[check.correctIndex] ?? '');
+  if (asked.length < 2 || answer.length === 0) return false;
+  return steps.some((s) => {
+    const shown = new Set(numbersIn(s.text));
+    return [...asked, ...answer].every((n) => shown.has(n));
+  });
+}
+
 export async function getTaskPack(deps: ServiceDeps, req: TaskPackRequest): Promise<TaskPack> {
   assertSubjects(deps, [req.subject]);
   assertUniqueTopics(req.topics);
@@ -112,6 +133,9 @@ async function generate(deps: ServiceDeps, req: TaskPackRequest): Promise<TaskPa
       if (!res.ok) return res;
       if (subject === 'matematik' && steps.some((s) => findWrongEquation(s.text)))
         return { ok: false, reason: 'equation' };
+      if (hasUnsolvedExample(steps)) return { ok: false, reason: 'unsolved_example' };
+      if (subject === 'matematik' && showsAnswer(steps, q))
+        return { ok: false, reason: 'answer_shown' };
       if (!steps.every((s) => isReadable(s.text, 'step', grade, prefs.extraTime)))
         return { ok: false, reason: 'readability' };
       if ([title, ...steps.map((s) => s.text)].some(findUnsafe))

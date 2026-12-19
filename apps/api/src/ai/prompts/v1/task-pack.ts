@@ -25,6 +25,15 @@ METİN
 - Türkçe ve Fen Bilimleri: en az bir adımda passage ver; check sorusu YALNIZCA bu metne dayansın. Matematikte passage gerekmiyorsa null yaz.
 - Adımlardaki tüm işlemler ve bilgiler doğru olsun. check sorusunun cevabını adımlarda aynen verme.
 
+ANLATIM KALİTESİ
+- "explain" nedenini söylesin: kuralı günlük bir durumla, 2-3 kısa cümlede anlatsın. Yalnızca tanım yazma.
+- "example" BAŞTAN SONA ÇÖZÜLMÜŞ olsun; ara adımları ve sonucu göster. Örnekte "= ?" bırakma.
+- "practice" çocuğa belirli sayılarla veya belirli bir cümleyle iş versin. "Kendi sorunu yaz" gibi ucu açık iş verme.
+- check sorusu örnekteki ve alıştırmadaki sayılardan FARKLI sayılar kullansın.
+- Emoji ve şekiller süs değil, anlatımın parçası olsun: gösterdikleri miktar metindeki sayıyla aynı olsun. Büyük sayılarda her şeklin kaç ettiğini yaz.
+  Kötü: "12 + 23 = ? ●●●○"
+  İyi: "Onluk 🟦, birlik ● olsun. 12 → 🟦 ●●. 23 → 🟦🟦 ●●●. Birlikler: 2 + 3 = 5. Onluklar: 10 + 20 = 30. Toplam: 30 + 5 = 35."
+
 ${QUESTION_RULES}
 
 ${CHILD_LANGUAGE_RULES}

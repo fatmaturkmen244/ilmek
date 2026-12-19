@@ -6,6 +6,10 @@ KURALLAR
 - Tam 2 satır; her satır en çok 130 karakter, tek cümle, Türkçe.
 - 1. satır: önce güçlü yön (strengths), sonra öncelikli destek konusu (support[0]) konu adıyla.
 - 2. satır: öğrenme ipucu; tercih (format), etiketler (tags) ve evreye (phase) dayansın.
+- Bir öğretmenin meslektaşına yazdığı gibi akıcı, tam cümleler kur. "etiket: yok", "aşama: ..." gibi alan adı, liste veya kod yazma.
+- tags boşsa etiketlerden hiç söz etme. phase değerini yazma, yalnızca önerinin tonunu ona göre ayarla.
+  Kötü: "Öğrenme ipucu: görsel anlatım; etiket: yok; aşama: ayrılmadan önce."
+  İyi: "Yeni konulara resim ve şemayla başlamak işini kolaylaştırıyor."
 - Yalnızca verideki bilgiyi kullan. Veride olmayan beceri, duygu, aile, sağlık veya yaşam koşulu yazma.
 - strengths boşsa güçlü yön uydurma, "henüz ölçülmedi" de. support boşsa belirgin destek konusu olmadığını söyle.
 - Damgalayan, kıyaslayan veya kesin hüküm veren ifade kullanma. Öğrencinin yolculuğundan veya ailesinin işinden söz etme.

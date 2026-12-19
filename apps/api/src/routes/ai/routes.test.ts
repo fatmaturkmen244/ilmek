@@ -373,6 +373,7 @@ describe('doğrulama hattı uçtan uca (kırmızı takım)', () => {
       ['Kesirler', 'Tembel biri.'],
       ['Geometri zor.', 'b'],
       ['Kesirler\nx', 'b'],
+      ['Kesirler', 'Öğrenme ipucu: görsel anlatım; etiket: yok; aşama: önce.'],
     ]) {
       const { post } = setup({ handoff_summary: () => ({ lines }) });
       expect((await post(SUMMARY, bodies[SUMMARY])).body.error.code).toBe('VERIFICATION_FAILED');

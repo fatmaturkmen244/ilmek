@@ -14,6 +14,8 @@ export type RejectReason =
   | 'safety_rule'
   | 'readability'
   | 'format'
+  | 'unsolved_example'
+  | 'answer_shown'
   | 'duplicate'
   | 'solver'
   | 'solver_ambiguous'
