@@ -55,35 +55,38 @@ Durum sütunu: **var** = `main`'de mevcut, **eklenecek** = sahibi ekleyecek (ilk
 
 | testid | Öğe | Durum |
 |---|---|---|
-| `qr-display` | `QrDisplay` kök öğesi | eklenecek |
-| `qr-image` | QR görseli (`img`) | eklenecek |
-| `qr-code-text` | `ILM1:` kod metni (okunabilir, kopyalanan metin) | eklenecek |
-| `qr-fullscreen`, `qr-download`, `qr-copy`, `qr-print` | QR eylemleri | eklenecek |
-| `qr-import-dialog` | `DefterImportDialog` kök öğesi | eklenecek |
-| `qr-import-tab-camera`, `qr-import-tab-image`, `qr-import-tab-paste` | Giriş yolu sekmeleri | eklenecek |
-| `qr-import-file` | Görsel yükleme `input[type=file]` | eklenecek |
-| `qr-import-paste` | Kod yapıştırma `textarea` | eklenecek |
-| `qr-import-submit` | Kodu oku düğmesi | eklenecek |
-| `qr-import-error` | Bozuk kod hata metni (`data-error` = `BAD_CHECKSUM` vb.) | eklenecek |
+| `qr-display` | `QrDisplay` kök öğesi | var |
+| `qr-image` | QR görseli (`img`) | var |
+| `qr-code-text` | `ILM1:` kod metni (okunabilir, kopyalanan metin) | var |
+| `qr-fullscreen`, `qr-download`, `qr-copy`, `qr-print` | QR eylemleri | var |
+| `qr-import-dialog` | `DefterImportDialog` kök öğesi | var |
+| `qr-import-tab-camera`, `qr-import-tab-image`, `qr-import-tab-paste` | Giriş yolu sekmeleri | var |
+| `qr-import-file` | Görsel yükleme `input[type=file]` | var |
+| `qr-import-paste` | Kod yapıştırma `textarea` | var |
+| `qr-import-submit` | Kodu oku düğmesi | var |
+| `qr-import-error` | Bozuk kod hata metni (`data-error` = `BAD_CHECKSUM` vb.) | var |
 | `verify-banner` | Doğrulama bandı, `data-status` = `signed_valid` \| `unsigned` \| `draft_unapproved` \| `signature_invalid` | eklenecek (`data-status` var) |
-| `verify-post-sign-progress` | "Onaydan sonra yeni görev" notu (`hasPostSignProgress`) | eklenecek |
+| `verify-post-sign-progress` | "Onaydan sonra yeni görev" notu (`hasPostSignProgress`) | var |
 
 ## 6. Öğretmen (K4: `features/teacher/`)
 
 | testid | Öğe | Durum |
 |---|---|---|
-| `teacher-role-sender`, `teacher-role-receiver` | Rol seçici (E-01) | eklenecek |
-| `sender-save-baseline` | "Durumu kaydet ve QR'ı oluştur" | eklenecek |
-| `handoff-generate` | YZ devir özeti taslağı iste (E-03) | eklenecek |
-| `handoff-line-1`, `handoff-line-2` | Düzenlenebilir özet satırları | eklenecek |
-| `handoff-approve-sign` | "Onayla ve İmzala" (E-04) | eklenecek |
-| `handoff-status` | Taslak/onaylı rozeti, `data-status` = `draft` \| `approved` | eklenecek |
-| `first-day-card` | İlk Gün Kartı kökü (A-03) | eklenecek |
-| `receiver-save` | Okunan defteri kaydet | eklenecek |
-| `diff-band` | Dönüş fark bandı (E-05) | eklenecek |
-| `topic-state-<topicId>` | Konu durumu düzeltme (E-02), `data-state` | eklenecek |
+| `teacher-role-sender`, `teacher-role-receiver` | Rol seçici (E-01) | var |
+| `sender-save-baseline` | "Durumu kaydet ve QR'ı oluştur" | var |
+| `handoff-generate` | YZ devir özeti taslağı iste (E-03) | var |
+| `handoff-line-1`, `handoff-line-2` | Düzenlenebilir özet satırları | var |
+| `handoff-approve-sign` | "Onayla ve İmzala" (E-04) | var |
+| `handoff-status` | Taslak/onaylı rozeti, `data-status` = `draft` \| `approved` | var |
+| `first-day-card` | İlk Gün Kartı kökü (A-03) | var |
+| `receiver-save` | Okunan defteri kaydet | var |
+| `diff-band` | Dönüş fark bandı (E-05) | var |
+| `topic-state-<topicId>` | Konu durumu düzeltme (E-02), `data-state` | var |
 
-## 7. Bağlanacak e2e senaryoları (K1, arayüz PR'larından sonra)
+## 7. Bağlı e2e senaryoları (K1)
+
+Dosyalar: `e2e/offline.spec.ts`, `e2e/qr.spec.ts`, `e2e/signature.spec.ts`, `e2e/privacy.spec.ts`, `e2e/smoke.spec.ts`, `e2e/api.smoke.spec.ts`. Ortak adımlar `e2e/helpers.ts` içinde.
+
 
 1. **Çevrimdışı oynatma:** kurulum (`onboarding-*`) → `generate-kit-button` (mock) → `context.setOffline(true)` → sayfa yenile → `diagnosis-*` ile kit çöz → `prepare-pack-button` öncesi çevrimiçi → çevrimdışı `task-*` → sonuç ana ekranda.
 2. **QR döngüsü:** `settings-export-qr` → `qr-code-text` oku → `clear-all-button` + `confirm-dialog-ok` → `settings-import-qr` → `qr-import-paste` + `qr-import-submit` → defter aynen geri gelir.
