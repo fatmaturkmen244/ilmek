@@ -1,11 +1,11 @@
-// 02 Bölüm 9: Rota tanımları K3'tedir; K4 features/teacher/routes.tsx dışa aktarınca bağlanır.
+// 02 Bölüm 9: Rota tanımları K3'tedir; K4'ün teacherRoutes listesi buraya bağlanır.
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { teacherRoutes } from './features/teacher';
 import { OnboardingPage } from './features/onboarding/OnboardingPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { DiagnosisPage } from './features/student/DiagnosisPage';
 import { StudentHomePage } from './features/student/StudentHomePage';
 import { TasksPage } from './features/student/TasksPage';
+import { teacherRoutes } from './features/teacher';
 import { useDefter } from './store';
 
 function HomeGate() {

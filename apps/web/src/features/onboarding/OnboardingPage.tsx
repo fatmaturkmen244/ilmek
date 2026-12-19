@@ -21,7 +21,7 @@ import {
 } from '../../app/metin';
 import { useSpeech } from '../../pwa/tts';
 import { useOnlineStatus } from '../../pwa/useOnlineStatus';
-import { AiClientError, useAiClient, useDefter, useRepo, useSettings } from '../../store';
+import { AiClientError, useAiClient, useAppStore, useRepo, useSettings } from '../../store';
 import { BigButton, PrivacyNote, ProgressDots } from '../../ui';
 
 type StepId = 'welcome' | 'consent' | 'alias' | 'grade' | 'subjects' | 'prefs' | 'map';
@@ -56,7 +56,6 @@ function generateDefterId(): string {
 export function OnboardingPage() {
   const navigate = useNavigate();
   const repo = useRepo();
-  const { replace } = useDefter();
   const { settings, save: saveSettings } = useSettings();
   const aiClient = useAiClient();
   const online = useOnlineStatus();
@@ -78,7 +77,7 @@ export function OnboardingPage() {
 
   const [loadingMap, setLoadingMap] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
-  const [mapReady, setMapReady] = useState(false);
+  const [pendingDefter, setPendingDefter] = useState<YolDefteriV1 | null>(null);
   const [loadedTopicCount, setLoadedTopicCount] = useState(0);
 
   const step = STEPS[stepIndex] ?? 'welcome';
@@ -156,9 +155,11 @@ export function OnboardingPage() {
         updatedAt: now,
       };
 
-      await replace(newDefter);
+      // Önce IndexedDB'ye kaydet; Zustand'ı kullanıcı "Teşhise Başla" veya "Ana Ekrana Geç"
+      // dediğinde güncelle ki MEB uyarısı ve kurulum özeti ekranı görünmeden kapanmasın.
+      await repo.saveActive(newDefter);
       setLoadedTopicCount(topics.length);
-      setMapReady(true);
+      setPendingDefter(newDefter);
     } catch (err) {
       if (err instanceof AiClientError) {
         setMapError(err.message);
@@ -181,7 +182,6 @@ export function OnboardingPage() {
     format,
     tts,
     extraTime,
-    replace,
   ]);
 
   const handleNextFromConsent = async () => {
@@ -501,7 +501,7 @@ export function OnboardingPage() {
                 {KURULUM_METIN.haritaHazirlaniyor}
               </p>
             </div>
-          ) : mapReady ? (
+          ) : pendingDefter ? (
             <div className="space-y-4">
               <h1 className="text-2xl font-extrabold text-emerald-900">
                 ✓ {KURULUM_METIN.haritaHazirBaslik}
@@ -517,11 +517,21 @@ export function OnboardingPage() {
                   variant="primary"
                   fullWidth
                   icon="➜"
-                  onClick={() => navigate('/ogrenci/teshis')}
+                  onClick={() => {
+                    useAppStore.getState().setDefter(pendingDefter);
+                    navigate('/ogrenci/teshis');
+                  }}
                 >
                   {KURULUM_METIN.teshiseBasla}
                 </BigButton>
-                <BigButton variant="secondary" fullWidth onClick={() => navigate('/')}>
+                <BigButton
+                  variant="secondary"
+                  fullWidth
+                  onClick={() => {
+                    useAppStore.getState().setDefter(pendingDefter);
+                    navigate('/');
+                  }}
+                >
                   {KURULUM_METIN.anaEkranaGit}
                 </BigButton>
               </div>
