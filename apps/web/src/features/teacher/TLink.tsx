@@ -1,11 +1,11 @@
-import type { AnchorHTMLAttributes } from 'react';
+import { Link, type LinkProps } from 'react-router-dom';
 
-// TODO(K3): react-router Link hazır olunca bununla değiştir. Şimdilik düz bağlantı.
-export function TLink(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
+/** Öğretmen paneli bağlantısı: büyük dokunma alanı, router Link. */
+export function TLink({ className = '', ...rest }: LinkProps) {
   return (
-    <a
-      {...props}
-      className={`inline-flex min-h-[52px] items-center rounded-lg border-2 border-blue-800 px-5 text-lg font-semibold text-blue-900 hover:bg-blue-50 ${props.className ?? ''}`}
+    <Link
+      {...rest}
+      className={`inline-flex min-h-[56px] items-center rounded-2xl border-2 border-blue-800 px-5 py-3 text-base font-bold text-blue-900 hover:bg-blue-50 ${className}`}
     />
   );
 }

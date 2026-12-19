@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { YolDefteriV1 } from '@ilmek/shared';
 import { codeOf, fixtureDefter, signedDefter } from '../qr/testFixture';
 import { buildFirstDay } from './firstDay';
 import { planReceive } from './receive';
-import { createMemoryRepo, TeacherRepoProvider } from './repo';
+import { MemoryRouter } from 'react-router-dom';
+import { createRepo, useAppStore, type Repo } from '../../store';
 import { CompetencyMap } from './CompetencyMap';
 import { FirstDayCard } from './FirstDayCard';
 import { ReceiverPage } from './ReceiverPage';
@@ -12,6 +13,20 @@ import { SenderPage } from './SenderPage';
 import { TeacherHome } from './TeacherHome';
 
 afterEach(cleanup);
+
+let repo: Repo;
+beforeEach(async () => {
+  repo = createRepo(`teacher-test-${Math.random()}`);
+  useAppStore.getState().setRepo(repo);
+});
+
+async function boot() {
+  await useAppStore.getState().hydrate();
+}
+
+function wrap(ui: React.ReactElement) {
+  return render(<MemoryRouter>{ui}</MemoryRouter>);
+}
 
 function topic(id: string, state: YolDefteriV1['topics'][number]['state'], c: number, at = 1) {
   return { ...fixtureDefter().topics[0]!, id, title: `Konu ${id}`, state, confidence: c, at };
@@ -85,17 +100,12 @@ describe('CompetencyMap', () => {
 
 describe('TeacherHome', () => {
   it('rol seçince ilgili eylem bağlantısı çıkar ve rol kaydedilir', async () => {
-    const repo = createMemoryRepo();
-    render(
-      <TeacherRepoProvider repo={repo}>
-        <TeacherHome />
-      </TeacherRepoProvider>,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Alan (varış)' }));
+    wrap(<TeacherHome />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Alan (varış)' }));
     expect((await screen.findByRole('link', { name: 'Defteri oku' })).getAttribute('href')).toBe(
       '/ogretmen/alan',
     );
-    expect(await repo.getRole()).toBe('receiver');
+    await waitFor(async () => expect((await repo.getSettings()).role).toBe('receiver'));
     fireEvent.click(screen.getByRole('button', { name: 'Gönderen (çıkış)' }));
     expect(await screen.findByRole('link', { name: 'Çıkışa hazırla' })).toBeTruthy();
   });
@@ -103,23 +113,14 @@ describe('TeacherHome', () => {
 
 describe('SenderPage', () => {
   it('defter yokken uyarır', async () => {
-    render(
-      <TeacherRepoProvider repo={createMemoryRepo()}>
-        <SenderPage />
-      </TeacherRepoProvider>,
-    );
+    wrap(<SenderPage />);
     expect(await screen.findByText(/Yol Defteri yok/)).toBeTruthy();
   });
 
   it('hazırlayınca baseline kaydeder, evreyi yola çevirir ve QR gösterir', async () => {
-    const repo = createMemoryRepo();
     const d = fixtureDefter({ trip: { phase: 'before', routeCodes: [] } });
     await repo.saveActive(d);
-    render(
-      <TeacherRepoProvider repo={repo}>
-        <SenderPage />
-      </TeacherRepoProvider>,
-    );
+    wrap(<SenderPage />);
     fireEvent.click(await screen.findByRole('button', { name: /Durumu kaydet/ }));
     expect(await screen.findByAltText('Yol Defteri QR kodu')).toBeTruthy();
     const base = await repo.getBaseline(d.id);
@@ -131,31 +132,26 @@ describe('SenderPage', () => {
 });
 
 describe('ReceiverPage', () => {
-  async function readCode(repo = createMemoryRepo(), d?: YolDefteriV1) {
-    render(
-      <TeacherRepoProvider repo={repo}>
-        <ReceiverPage />
-      </TeacherRepoProvider>,
-    );
+  async function readCode(d?: YolDefteriV1) {
+    await boot();
+    wrap(<ReceiverPage />);
     fireEvent.change(screen.getByLabelText('Kodu buraya yapıştırın'), {
       target: { value: await codeOf(d ?? (await signedDefter())) },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Defteri oku' }));
     await screen.findByLabelText('İlk Gün Kartı');
-    return repo;
   }
 
   it('kodu okur, doğrulama durumu ve İlk Gün Kartını gösterir, cihaza kaydeder', async () => {
-    const repo = await readCode();
+    await readCode();
     expect(screen.getByText('Öğretmen onaylı, imza geçerli')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Bu öğrenciyi kaydet' }));
     await waitFor(async () => expect((await repo.getActive())?.id).toBe('fx0000000000aa'));
   });
 
   it('cihazda başka defter varken kaydetmeden önce onay ister', async () => {
-    const repo = createMemoryRepo();
     await repo.saveActive(fixtureDefter({ id: 'zz9999999999bb', alias: 'baska' }));
-    await readCode(repo);
+    await readCode();
     fireEvent.click(screen.getByRole('button', { name: 'Bu öğrenciyi kaydet' }));
     expect((await screen.findByRole('alert')).textContent).toContain('yerine geçecek');
     expect((await repo.getActive())?.id).toBe('zz9999999999bb');

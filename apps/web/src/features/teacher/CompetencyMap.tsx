@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Subject, TopicEntry, YolDefteriV1 } from '@ilmek/shared';
 import { confidenceText, SUBJECT_TEXT } from './labels';
-import { StateBadge } from './StateBadge';
+import { StatusBadge } from '../../ui';
 
 type Filter = 'all' | 'support';
 
@@ -59,7 +59,7 @@ export function CompetencyMap({
               .map((t) => (
                 <li key={t.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
                   <span className="min-w-0 flex-1 text-lg">{t.title}</span>
-                  <StateBadge state={t.state} />
+                  <StatusBadge state={t.state} />
                   {t.state !== 'not_measured' && (
                     <span className="text-base text-slate-700">
                       Güven: {confidenceText(t.confidence)}

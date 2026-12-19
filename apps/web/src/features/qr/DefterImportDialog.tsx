@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { decodeDefter, type VerifyStatus, type YolDefteriV1 } from '@ilmek/shared';
-import { Btn } from './Btn';
+import { BigButton } from '../../ui';
 import { CAMERA_ERROR_TEXT, DECODE_ERROR_TEXT, IMAGE_NO_QR_TEXT } from './labels';
 import { fileToRawImage, readQrText } from './qrImage';
 
@@ -111,9 +111,9 @@ export function DefterImportDialog({ onImported, onClose }: DefterImportDialogPr
             className="w-full rounded-lg border-2 border-slate-500 p-3 font-mono text-base"
             placeholder="ILM1:..."
           />
-          <Btn onClick={() => void handleCode(pasted)} disabled={pasted.trim() === ''}>
+          <BigButton onClick={() => void handleCode(pasted)} disabled={pasted.trim() === ''}>
             Defteri oku
-          </Btn>
+          </BigButton>
         </div>
       )}
 
@@ -123,9 +123,9 @@ export function DefterImportDialog({ onImported, onClose }: DefterImportDialogPr
         </p>
       )}
       {onClose && (
-        <Btn variant="secondary" onClick={onClose}>
+        <BigButton variant="secondary" onClick={onClose}>
           Vazgeç
-        </Btn>
+        </BigButton>
       )}
     </div>
   );
@@ -227,7 +227,7 @@ function CameraScanner({
           aria-label="Kamera görüntüsü"
         />
       ) : (
-        <Btn onClick={() => setStarted(true)}>Kamerayı aç</Btn>
+        <BigButton onClick={() => setStarted(true)}>Kamerayı aç</BigButton>
       )}
       {started && <p className="text-base">QR kodunu kameraya doğru tutun.</p>}
     </div>

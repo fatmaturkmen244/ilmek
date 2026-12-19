@@ -1,25 +1,21 @@
-import { useEffect, useState } from 'react';
-import { bump, type YolDefteriV1 } from '@ilmek/shared';
+import { useState } from 'react';
+import { bump } from '@ilmek/shared';
+import { BigButton } from '../../ui';
+import { useDefter, useRepo } from '../../store';
 import { QrDisplay } from '../qr';
-import { Btn } from '../qr/Btn';
 import { CompetencyMap } from './CompetencyMap';
-import { useTeacherRepo } from './repo';
 
 /**
  * E-01: Gönderen "Çıkışa hazırla". Baseline kopyası kaydedilir (E-05 farkı için), sonra QR üretilir.
  * Yolculuk alanları: leftAt yoksa şimdi, evre 'road'.
  */
 export function SenderPage() {
-  const repo = useTeacherRepo();
-  const [defter, setDefter] = useState<YolDefteriV1 | null | undefined>(undefined);
+  const repo = useRepo();
+  const { defter, hydrated, update } = useDefter();
   const [prepared, setPrepared] = useState(false);
 
-  useEffect(() => {
-    void repo.getActive().then(setDefter);
-  }, [repo]);
-
-  if (defter === undefined) return <p className="p-4 text-lg">Yükleniyor…</p>;
-  if (defter === null) {
+  if (!hydrated) return <p className="p-4 text-lg">Yükleniyor…</p>;
+  if (!defter) {
     return (
       <main className="mx-auto max-w-2xl p-4">
         <h1 className="text-3xl font-bold">Çıkışa hazırla</h1>
@@ -32,13 +28,15 @@ export function SenderPage() {
 
   const prepare = async () => {
     const now = Math.floor(Date.now() / 1000);
-    const next = bump({
-      ...defter,
-      trip: { ...defter.trip, phase: 'road', leftAt: defter.trip.leftAt ?? now },
+    let saved = defter;
+    await update((d) => {
+      saved = bump({
+        ...d,
+        trip: { ...d.trip, phase: 'road', leftAt: d.trip.leftAt ?? now },
+      });
+      return saved;
     });
-    await repo.saveActive(next);
-    await repo.saveBaseline(next);
-    setDefter(next);
+    await repo.saveBaseline(saved);
     setPrepared(true);
   };
 
@@ -52,7 +50,7 @@ export function SenderPage() {
             Hazırla düğmesi bugünkü durumu kaydeder. Çocuk döndüğünde &quot;ayrıldığından beri ne
             değişti&quot; buna göre gösterilir.
           </p>
-          <Btn onClick={() => void prepare()}>Durumu kaydet ve QR&apos;ı oluştur</Btn>
+          <BigButton onClick={() => void prepare()}>Durumu kaydet ve QR&apos;ı oluştur</BigButton>
         </div>
       ) : (
         <QrDisplay defter={defter} />

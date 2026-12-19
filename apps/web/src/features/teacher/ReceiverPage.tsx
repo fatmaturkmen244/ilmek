@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { VerifyStatus, YolDefteriV1 } from '@ilmek/shared';
 import { DefterImportDialog, VerifyBanner, type ImportInfo } from '../qr';
-import { Btn } from '../qr/Btn';
+import { BigButton } from '../../ui';
+import { useDefter } from '../../store';
 import { CompetencyMap } from './CompetencyMap';
 import { FirstDayCard } from './FirstDayCard';
 import { planReceive } from './receive';
-import { useTeacherRepo } from './repo';
 
 interface Loaded {
   defter: YolDefteriV1;
@@ -15,18 +15,18 @@ interface Loaded {
 
 /** E-01/A-03: Alan öğretmen defteri okur, İlk Gün Kartını görür, isterse cihaza kaydeder. */
 export function ReceiverPage() {
-  const repo = useTeacherRepo();
+  const { defter: existing, replace } = useDefter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [saved, setSaved] = useState<'idle' | 'saved' | 'confirm'>('idle');
 
   const save = async (force = false) => {
     if (!loaded) return;
-    const plan = planReceive(await repo.getActive(), loaded.defter);
+    const plan = planReceive(existing, loaded.defter);
     if (plan.kind === 'replace_needs_confirm' && !force) {
       setSaved('confirm');
       return;
     }
-    await repo.saveActive(plan.defter);
+    await replace(plan.defter);
     setSaved('saved');
   };
 
@@ -62,16 +62,16 @@ export function ReceiverPage() {
               <p className="text-lg">
                 Bu cihazdaki başka bir defterin yerine geçecek. Emin misiniz?
               </p>
-              <Btn onClick={() => void save(true)}>Evet, değiştir</Btn>
+              <BigButton onClick={() => void save(true)}>Evet, değiştir</BigButton>
             </div>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
-            <Btn onClick={() => void save()} disabled={saved === 'saved'}>
+            <BigButton onClick={() => void save()} disabled={saved === 'saved'}>
               Bu öğrenciyi kaydet
-            </Btn>
-            <Btn variant="secondary" onClick={() => setLoaded(null)}>
+            </BigButton>
+            <BigButton variant="secondary" onClick={() => setLoaded(null)}>
               Başka kod oku
-            </Btn>
+            </BigButton>
           </div>
         </>
       )}
