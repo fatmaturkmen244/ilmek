@@ -14,7 +14,7 @@ Kimse kendi klasörü dışındaki dosyalara doğrudan değişiklik yapmaz (Git 
 
 | Kişi | GitHub | Rol | Sorumlu Klasörler |
 |---|---|---|---|
-| **Sen (4. Kişi)** | `@fatmaturkmen244-spec` | **FE-1** — Ortak Altyapı + Çocuk PWA + Entegrasyon | `frontend/src/shared/`, `frontend/src/student/`, `frontend/src/App.tsx` |
+| **Sen (4. Kişi)** | `@fatmaturkmen244` | **FE-1** — Ortak Altyapı + Çocuk PWA + Entegrasyon | `frontend/src/shared/`, `frontend/src/student/`, `frontend/src/App.tsx` |
 | **1. Kişi** | `@Melikeee-hub` | **FE-2** — Öğretmen Estafet Panosu & QR | `frontend/src/teacher/` |
 | **3. Kişi** | `@nazlikaraagac` | **BE-1** — Çekirdek Stateless API & Müfredat Grafı | `backend/main.py`, `backend/app/core/`, `backend/app/routes/`, `backend/tests/` |
 | **2. Kişi** | `@duyareminezehra` | **BE-2** — Yapay Zekâ Motoru, Guardrail & Fallback | `backend/app/ai/` |
@@ -27,6 +27,6 @@ Kimse kendi klasörü dışındaki dosyalara doğrudan değişiklik yapmaz (Git 
 
 ## Çalışma Sırası
 
-1. **0. Dakika:** `@fatmaturkmen244-spec` (`frontend/src/shared/`) ve `@nazlikaraagac` (`backend/app/core/`) ilk iskeleti oluşturup `main` dalına pushlar.
+1. **0. Dakika:** `@fatmaturkmen244` (`frontend/src/shared/`) ve `@nazlikaraagac` (`backend/app/core/`) ilk iskeleti oluşturup `main` dalına pushlar.
 2. **20. Dakika:** `@Melikeee-hub` ve `@duyareminezehra` `git pull` alır; 4 kişi kendi klasöründe (tercihen kendi branch'inde: `feat/fe-student`, `feat/fe-teacher`, `feat/be-core`, `feat/be-ai`) paralel geliştirir.
 3. **Final:** Elif test senaryosu (Viranşehir → Göç Dönemi Çevrimdışı → Manisa İlk Gün → Viranşehir Dönüş) uçtan uca doğrulanır.

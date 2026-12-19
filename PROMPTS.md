@@ -4,7 +4,7 @@
 
 ---
 
-## 1A) `@fatmaturkmen244-spec` (FE-1) — İlk 20 Dakika: Ortak Altyapı (`src/shared/`)
+## 1A) `@fatmaturkmen244` (FE-1) — İlk 20 Dakika: Ortak Altyapı (`src/shared/`)
 
 ```text
 [ÖNCE CONTRACT.md İÇERİĞİNİ BURAYA YAPIŞTIR]
@@ -32,7 +32,7 @@ BİTİŞ KONTROLÜ: `npm run build` hatasız geçsin. Sonunda FE-2'nin `src/shar
 
 ---
 
-## 1B) `@fatmaturkmen244-spec` (FE-1) — 20. Dakika Sonrası: Çocuk PWA (`src/student/`)
+## 1B) `@fatmaturkmen244` (FE-1) — 20. Dakika Sonrası: Çocuk PWA (`src/student/`)
 
 ```text
 [ÖNCE CONTRACT.md İÇERİĞİNİ BURAYA YAPIŞTIR]

@@ -1,13 +1,13 @@
 # İlmek — 4 Kişilik Görev Listesi (Checklist)
 
 ## Başlama Sırası
-- **0. Dakika:** `@fatmaturkmen244-spec` (FE-1) ve `@nazlikaraagac` (BE-1) ilk 20 dakikada temel iskeleti pushlar.
+- **0. Dakika:** `@fatmaturkmen244` (FE-1) ve `@nazlikaraagac` (BE-1) ilk 20 dakikada temel iskeleti pushlar.
 - **20. Dakika:** `@Melikeee-hub` (FE-2) ve `@duyareminezehra` (BE-2) `git pull` alır; 4 kişi paralel kodlar.
 - **Ortak Kural:** Kimse kendi klasörü dışındaki dosyalara dokunmaz. Veritabanı ve login ekranı yapılmaz.
 
 ---
 
-## 1) `@fatmaturkmen244-spec` — FE-1 (Ortak Altyapı + Çocuk PWA + Entegrasyon)
+## 1) `@fatmaturkmen244` — FE-1 (Ortak Altyapı + Çocuk PWA + Entegrasyon)
 **Klasörler:** `frontend/src/shared/`, `frontend/src/student/`, `frontend/src/App.tsx`
 
 ### Adım 1 (İlk 20 dk — Pushla):
@@ -33,7 +33,7 @@
 ## 2) `@Melikeee-hub` — FE-2 (Öğretmen Estafet Panosu & QR)
 **Klasör:** `frontend/src/teacher/`
 
-- [ ] `@fatmaturkmen244-spec` `src/shared/`'ı pushlayınca `git pull` al.
+- [ ] `@fatmaturkmen244` `src/shared/`'ı pushlayınca `git pull` al.
 - [ ] `TeacherDashboard.tsx` — Öğretmen rol seçici (*Ayşe Öğretmen — Viranşehir* ↔ *Mehmet Öğretmen — Manisa*), "QR Tara" / "QR Üret" butonları ve Elif'in İlk Gün Özeti kartı.
 - [ ] `CompetencyEditor.tsx` — Matematik/Türkçe yetkinlik haritası; öğretmen her konuyu tek tıkla düzeltebilsin.
 - [ ] `QrScannerModal.tsx` — Çevrimdışı kamera QR okuyucu + **2 yedek** (`ILMEK1:...` yapıştır/görsel yükle + "Elif QR Simüle Et").
