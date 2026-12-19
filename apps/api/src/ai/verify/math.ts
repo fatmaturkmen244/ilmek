@@ -196,7 +196,11 @@ export function findWrongEquation(text: string): string | null {
       const right = RIGHT.exec(rightRaw)![1]!;
       const after = rightRaw.slice(right.length).trimStart();
       if (before === '%' || (/^[-+*×x·÷/:−–]/.test(leftExpr) && before !== '')) continue;
-      if (/^[%²³√]/.test(after) || /^kalan/i.test(after)) continue;
+      if (
+        /^[%²³√]/.test(after) ||
+        /^(?:kalan|tane|onluk|birlik|yüzlük|binlik|deste|düzine|tam)/i.test(after)
+      )
+        continue;
       // "= 2a", "= 3 + b" gibi sağ tarafı yarım kalan ifadeler
       if (/^[a-zçğıöşü□_?]/i.test(after) && (/[-+*×x·÷/:−–(]\s*$/.test(right) || /\d$/.test(right)))
         continue;

@@ -22,6 +22,16 @@ function represents(run: string, n: number): boolean {
   return total === n || tens * 10 + (total - tens) === n;
 }
 
+const NUMBER_WORDS = ['bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
+
+function numbersIn(text: string): number[] {
+  const words = text.toLocaleLowerCase('tr-TR').match(/\p{L}+/gu) ?? [];
+  return [
+    ...(text.match(/\d+/g) ?? []).map(Number),
+    ...words.map((w) => NUMBER_WORDS.indexOf(w) + 1).filter((n) => n > 0),
+  ];
+}
+
 /** İlk tutarsız çizimi döndürür. Hangi sayıyı gösterdiği belli olmayan çizimler atlanır. */
 export function findWrongDrawing(text: string): string | null {
   for (const m of text.matchAll(LABELED)) {
@@ -29,16 +39,12 @@ export function findWrongDrawing(text: string): string | null {
     if (/[-+×x*÷/−–]/.test(before)) continue; // "3 × 4 → ..." işlemin çizimidir
     if (!represents(m[2]!, Number(m[1]))) return m[0];
   }
-  // "34 sayısını onluk 🟦, birlik ● ile göster: 🟦🟦 ●●"
-  for (const sentence of text.split(/[.!?](?=\s|$)|\n/)) {
-    if (!/onluk/i.test(sentence) || !/birlik/i.test(sentence)) continue;
-    const numbers = new Set(sentence.match(/\d+/g) ?? []);
-    const [only] = numbers;
-    if (numbers.size !== 1 || Number(only) < 10) continue;
-    for (const [run] of sentence.matchAll(ANY_RUN)) {
-      const { total, tens } = count(run);
-      if (tens > 0 && total > tens && !represents(run, Number(only))) return run;
-    }
+  // Yan yana çizilen şekillerin toplamı, metinde geçen sayılardan en az birini göstermeli:
+  // "3 × 4 = 12" yanında 9 çiçek hiçbir sayıya karşılık gelmez. Tek simge süs sayılır.
+  const numbers = numbersIn(text);
+  if (numbers.length === 0) return null;
+  for (const [run] of text.matchAll(ANY_RUN)) {
+    if (count(run).total >= 2 && !numbers.some((n) => represents(run, n))) return run;
   }
   return null;
 }

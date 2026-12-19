@@ -35,6 +35,12 @@ describe('planTasks', () => {
     expect(plan[4]).toMatchObject({ purpose: 'review', stepCount: 2 });
   });
 
+  it('çok konulu defterde bile destek gereken konu iki görev alır', () => {
+    const many = Array.from({ length: 8 }, (_, i) => topic(`yeni${i}`, 'not_measured', 0));
+    const plan = planTasks(req({ topics: [...many, topic('destek', 'needs_support')] }));
+    expect(plan.map((s) => s.topicId).slice(0, 3)).toEqual(['destek', 'destek', 'yeni0']);
+  });
+
   it('kazanılan konu, başka konu varken payını aşmaz', () => {
     const plan = planTasks(req({ topics: [topic('k', 'mastered'), topic('d', 'needs_support')] }));
     expect(plan.filter((s) => s.topicId === 'k')).toHaveLength(1);

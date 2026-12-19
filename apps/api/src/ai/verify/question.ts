@@ -78,12 +78,14 @@ export function checkQuestion(
     const factual = !QUANTITY.test([q.stem, ...ctx.passages].join(' '));
     if (a && b && c && !factual) {
       // Seçenekler ve soru sayısalsa hesap zorunludur: "calc yazmadım" diyerek denetimden kaçılamaz.
-      const expected = q.calc ? evaluate(q.calc) : null;
-      if (!expected || !/[-+*/^(]/.test(q.calc!.replace(/^-/, ''))) return fail('recompute');
+      // Model bazen "9 + 6 = 15" yazar; hesap yalnızca sol taraftan yapılır, yazdığı sonuca güvenilmez.
+      const calc = q.calc?.split('=')[0]!.trim() ?? '';
+      const expected = calc ? evaluate(calc) : null;
+      if (!expected || !/[-+*/^(]/.test(calc.replace(/^-/, ''))) return fail('recompute');
       const stemNumbers = [...q.stem.concat(' ', ...ctx.passages).matchAll(/\d+/g)].map(
         (m) => m[0],
       );
-      const used = [...q.calc!.matchAll(/\d+/g)].map((m) => m[0]);
+      const used = [...calc.matchAll(/\d+/g)].map((m) => m[0]);
       if (stemNumbers.length > 0 && !used.some((n) => stemNumbers.includes(n)))
         return fail('recompute');
       const matches = parsed.map((p) => sameValue(p!.value, expected));

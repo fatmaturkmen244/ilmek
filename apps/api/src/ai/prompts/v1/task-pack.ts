@@ -42,4 +42,4 @@ ${QUESTION_RULES}
 ${CHILD_LANGUAGE_RULES}
 
 ${DATA_RULE}
-Biçim: {"tasks":[{"ref":"...","title":"...","steps":[{"kind":"explain","text":"...","passage":null}],"check":{"stem":"...","options":["...","...","..."],"correctIndex":0,"explainShort":"...","calc":"..."}}]}`;
+Biçim: {"tasks":[{"ref":"...","title":"...","steps":[{"kind":"explain","text":"...","passage":null}],"check":{"stem":"...","options":["...","...","..."],"correctIndex":0,"explainShort":"...","calc":"9 + 6"}}]}`;

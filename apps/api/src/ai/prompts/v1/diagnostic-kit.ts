@@ -17,4 +17,4 @@ ${QUESTION_RULES}
 ${CHILD_LANGUAGE_RULES}
 
 ${DATA_RULE}
-Biçim: {"items":[{"ref":"...","passage":null,"stem":"...","options":["...","...","..."],"correctIndex":0,"explainShort":"...","calc":"..."}]}`;
+Biçim: {"items":[{"ref":"...","passage":null,"stem":"...","options":["...","...","..."],"correctIndex":0,"explainShort":"...","calc":"9 + 6"}]}`;
