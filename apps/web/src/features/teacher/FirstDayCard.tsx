@@ -8,6 +8,7 @@ export function FirstDayCard({ defter }: { defter: YolDefteriV1 }) {
   const f = buildFirstDay(defter);
   return (
     <article
+      data-testid="first-day-card"
       aria-label="İlk Gün Kartı"
       className="space-y-5 rounded-xl border-2 border-slate-400 p-5"
     >

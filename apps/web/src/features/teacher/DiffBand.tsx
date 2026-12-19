@@ -13,6 +13,7 @@ export function DiffBand({
   if (!baseline) {
     return (
       <section
+        data-testid="diff-band"
         aria-label="Ayrıldığından beri"
         className="rounded-lg border-2 border-slate-400 bg-slate-50 p-4 text-lg"
       >
@@ -30,6 +31,7 @@ export function DiffBand({
     !diff.summaryChanged;
   return (
     <section
+      data-testid="diff-band"
       aria-label="Ayrıldığından beri"
       className="space-y-3 rounded-lg border-2 border-blue-700 bg-blue-50 p-4"
     >

@@ -16,6 +16,7 @@ export function TeacherHome() {
       <h1 className="text-3xl font-bold">Öğretmen paneli</h1>
       <div role="group" aria-label="Rol seçimi" className="grid gap-3 sm:grid-cols-2">
         <BigButton
+          data-testid="teacher-role-sender"
           aria-pressed={role === 'sender'}
           variant={role === 'sender' ? 'primary' : 'secondary'}
           onClick={() => choose('sender')}
@@ -23,6 +24,7 @@ export function TeacherHome() {
           Gönderen (çıkış)
         </BigButton>
         <BigButton
+          data-testid="teacher-role-receiver"
           aria-pressed={role === 'receiver'}
           variant={role === 'receiver' ? 'primary' : 'secondary'}
           onClick={() => choose('receiver')}

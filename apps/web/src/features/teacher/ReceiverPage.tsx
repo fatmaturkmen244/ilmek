@@ -84,7 +84,11 @@ export function ReceiverPage() {
             </div>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
-            <BigButton onClick={() => void save()} disabled={saved === 'saved'}>
+            <BigButton
+              data-testid="receiver-save"
+              onClick={() => void save()}
+              disabled={saved === 'saved'}
+            >
               Bu öğrenciyi kaydet
             </BigButton>
             <BigButton variant="secondary" onClick={() => setLoaded(null)}>

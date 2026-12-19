@@ -23,6 +23,7 @@ type Tab = 'camera' | 'image' | 'paste';
 export function DefterImportDialog({ onImported, onClose }: DefterImportDialogProps) {
   const [tab, setTab] = useState<Tab>('paste');
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [pasted, setPasted] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -31,9 +32,11 @@ export function DefterImportDialog({ onImported, onClose }: DefterImportDialogPr
       const res = await decodeDefter(text);
       if (!res.ok) {
         setError(DECODE_ERROR_TEXT[res.error]);
+        setErrorCode(res.error);
         return false;
       }
       setError(null);
+      setErrorCode(null);
       onImported(res.defter, res.status, { hasPostSignProgress: res.hasPostSignProgress });
       return true;
     },
@@ -47,10 +50,13 @@ export function DefterImportDialog({ onImported, onClose }: DefterImportDialogPr
     try {
       const raw = await fileToRawImage(file);
       const text = readQrText(raw);
-      if (!text) setError(IMAGE_NO_QR_TEXT);
-      else await handleCode(text);
+      if (!text) {
+        setError(IMAGE_NO_QR_TEXT);
+        setErrorCode('NO_QR');
+      } else await handleCode(text);
     } catch {
       setError(IMAGE_NO_QR_TEXT);
+      setErrorCode('NO_QR');
     } finally {
       setBusy(false);
     }
@@ -63,18 +69,25 @@ export function DefterImportDialog({ onImported, onClose }: DefterImportDialogPr
   ];
 
   return (
-    <div role="dialog" aria-label="Yol Defteri oku" className="space-y-4">
+    <div
+      role="dialog"
+      data-testid="qr-import-dialog"
+      aria-label="Yol Defteri oku"
+      className="space-y-4"
+    >
       <div role="tablist" className="grid grid-cols-3 gap-2">
         {tabs.map(([key, label]) => (
           <button
             key={key}
             type="button"
             role="tab"
+            data-testid={`qr-import-tab-${key}`}
             aria-selected={tab === key}
             className={`min-h-[52px] rounded-lg border-2 border-blue-800 text-lg font-semibold ${tab === key ? 'bg-blue-800 text-white' : 'bg-white text-blue-900'}`}
             onClick={() => {
               setTab(key);
               setError(null);
+              setErrorCode(null);
             }}
           >
             {label}
@@ -82,13 +95,22 @@ export function DefterImportDialog({ onImported, onClose }: DefterImportDialogPr
         ))}
       </div>
 
-      {tab === 'camera' && <CameraScanner onText={handleCode} onError={setError} />}
+      {tab === 'camera' && (
+        <CameraScanner
+          onText={handleCode}
+          onError={(m) => {
+            setError(m);
+            setErrorCode(m ? 'CAMERA' : null);
+          }}
+        />
+      )}
 
       {tab === 'image' && (
         <label className="block space-y-2 text-lg">
           <span>QR kodunun fotoğrafını veya ekran görüntüsünü seçin</span>
           <input
             type="file"
+            data-testid="qr-import-file"
             accept="image/*"
             disabled={busy}
             className="block min-h-[52px] w-full text-base"
@@ -104,6 +126,7 @@ export function DefterImportDialog({ onImported, onClose }: DefterImportDialogPr
           </label>
           <textarea
             id="ilmek-kod"
+            data-testid="qr-import-paste"
             value={pasted}
             onChange={(e) => setPasted(e.target.value)}
             rows={4}
@@ -111,14 +134,23 @@ export function DefterImportDialog({ onImported, onClose }: DefterImportDialogPr
             className="w-full rounded-lg border-2 border-slate-500 p-3 font-mono text-base"
             placeholder="ILM1:..."
           />
-          <BigButton onClick={() => void handleCode(pasted)} disabled={pasted.trim() === ''}>
+          <BigButton
+            data-testid="qr-import-submit"
+            onClick={() => void handleCode(pasted)}
+            disabled={pasted.trim() === ''}
+          >
             Defteri oku
           </BigButton>
         </div>
       )}
 
       {error && (
-        <p role="alert" className="rounded-lg border-2 border-red-700 bg-red-50 p-3 text-lg">
+        <p
+          role="alert"
+          data-testid="qr-import-error"
+          data-error={errorCode ?? undefined}
+          className="rounded-lg border-2 border-red-700 bg-red-50 p-3 text-lg"
+        >
           {error}
         </p>
       )}
