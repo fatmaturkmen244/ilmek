@@ -1,5 +1,5 @@
 // B-02: DiagnosisPlayer — planNextItem ile çevrimdışı tek soru akışı, olumsuz skor yok.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { planNextItem, type DiagAnswer, type DiagKit } from '@ilmek/shared';
 import { SES_METIN, TESHIS_METIN } from '../../app/metin';
 import { useSpeech } from '../../pwa/tts';
@@ -13,8 +13,19 @@ export interface DiagnosisPlayerProps {
 export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
   const [answers, setAnswers] = useState<DiagAnswer[]>([]);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [completed, setCompleted] = useState(false);
   const speech = useSpeech();
+
+  useEffect(() => {
+    if (!saving) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [saving]);
 
   const totalTopics = useMemo(() => new Set(kit.items.map((i) => i.topicId)).size, [kit.items]);
   const currentItem = useMemo(
@@ -37,32 +48,23 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
     setAnswers(nextAnswers);
     const nextItem = planNextItem(kit, nextAnswers);
     if (!nextItem) {
+      setCompleted(true);
       setSaving(true);
       try {
         await onDone(nextAnswers);
-        setCompleted(true);
+        setSaved(true);
       } finally {
         setSaving(false);
       }
     }
   };
 
-  if (saving) {
-    return (
-      <section
-        role="status"
-        className="space-y-3 rounded-3xl border-2 border-blue-700 bg-blue-50 p-6 text-center"
-      >
-        <p className="text-lg font-extrabold text-blue-950">Yanıtların kaydediliyor...</p>
-      </section>
-    );
-  }
-
   if (completed || !currentItem) {
     return (
       <section
         className="space-y-4 rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center"
         data-testid="diagnosis-complete"
+        data-saved={saved ? 'true' : 'false'}
       >
         <p aria-hidden="true" className="text-4xl">
           🌟
@@ -71,7 +73,7 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
           {TESHIS_METIN.tamamlandiBaslik}
         </h2>
         <p className="text-base font-semibold text-emerald-900">
-          {TESHIS_METIN.tamamlandiAciklama}
+          {saving ? 'Yanıtların cihazına kaydediliyor...' : TESHIS_METIN.tamamlandiAciklama}
         </p>
       </section>
     );
