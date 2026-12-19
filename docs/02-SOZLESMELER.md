@@ -49,7 +49,7 @@ export interface YolDefteriV1 {
   rev: number;                    // her değişiklikte +1
   parentRev: number;
   updatedAt: number;
-  sig?: { alg: 'ES256'; kid: string; value: string; signedAt: number; demo: true }; // hackathonda demo: true
+  sig?: { alg: 'ES256'; kid: string; value: string; signedAt: number; demo: true; pk: string }; // hackathonda demo: true; pk = kompakt açık anahtar "x.y"
 }
 ```
 
@@ -71,18 +71,22 @@ export function decodeDefter(code: string): Promise<DecodeResult>;   // imza do�
 export function signDefter(d: YolDefteriV1, key: CryptoKeyPair, kid: string): Promise<YolDefteriV1>;
 ```
 
-Kodlama: kısa anahtarlı dizi/obje → JSON → `lz-string` `compressToEncodedURIComponent` → `ILM1:` + CRC32 (8 hex) + `.` + gövde. Sınır aşılırsa sıralı kırpma: önce `tasks.recent`, sonra `kazanılan` konular sayaca döner, sonra not, en son `devam eden`. Destek gereken konular asla kırpılmaz. İmza açık anahtarı `sig.kid` içinde değil, kodda `pk` alanında taşınır (kompakt JWK x,y); `decode` imzayı bununla doğrular. `kid` anahtar parmak izidir. İmza hesabı `sig` hariç kanonik JSON üzerindendir.
+Kodlama: kısa anahtarlı dizi/obje → JSON → `lz-string` `compressToEncodedURIComponent` → `ILM1:` + CRC32 (8 hex) + `.` + gövde. Sınır aşılırsa sıralı kırpma: önce `tasks.recent`, sonra `kazanılan` konular sayaca döner, sonra not, en son `devam eden`. Destek gereken konular asla kırpılmaz. İmza açık anahtarı `sig.pk` alanında taşınır (kompakt JWK `x.y`, base64url, 43+1+43 karakter); `decode` imzayı bununla doğrular. `kid` anahtar parmak izidir: SHA-256(`pk`) ilk 12 bayt, base64url (`keyIdFromPublicKey`); `signDefter` uyuşmayan `kid` ile hata verir. İmza hesabı `sig` ve `note` hariç kanonik JSON (sıralı anahtar) üzerindendir; not QR'a girmese de imza geçerli kalır.
+
+Kırpma ayrıntıları (M1): ölçülmemiş konular, geçmişten sonra ve kazanılanlardan önce düşer; her grupta en eski `at` önce gider. Kırpılan konular sayaçta tutulmaz, `truncated: true` döner. Hedefe sığmayıp 1800'e sığan kod hedefi aşarak döner; 1800'e de sığmazsa `encodeDefter` `Error('TOO_LONG')` fırlatır. İmzalı defterde hedef otomatik 1800'dür; yine de kırpılırsa imza düşer ve onaylı özet `draft`a iner.
+
+Doğrulama durumu: imza geçerli → `signed_valid` (özet taslaksa `draft_unapproved`); imza geçersiz → `signature_invalid`; imza yok + özet `approved` → `signature_invalid` (elle değiştirilmiş onay); imza yok + `draft` → `draft_unapproved`; aksi halde `unsigned`. Ek yardımcılar: `verifyDefter(d)`, `generateSigningKey()` (çıkarılamaz anahtar + kid), `keyIdFromPublicKey(pk)`.
 
 ## 3. Birleştirme ve fark (K-05) — `packages/shared/src/merge/`
 
 ```ts
-export function bump(d: YolDefteriV1, now?: number): YolDefteriV1;            // rev+1, parentRev=eski rev, updatedAt
+export function bump(d: YolDefteriV1, now?: number): YolDefteriV1;            // rev+1, parentRev=eski rev, updatedAt; imza düşer, onaylı özet draft'a iner
 export function mergeDefter(a: YolDefteriV1, b: YolDefteriV1): YolDefteriV1;   // aynı id zorunlu
 export interface DiffResult { tasksDone: number; improved: {topicId:string; title:string; from:TopicState; to:TopicState}[]; worsened: {...}[]; newTags: NoteTag[]; summaryChanged: boolean; }
 export function diffDefter(baseline: YolDefteriV1, current: YolDefteriV1): DiffResult;
 ```
 
-Konu çakışma önceliği: kaynak (`teacher` > `task` > `diagnosis` > `ai_draft`), eşitse `evidenceCount`, sonra `at`.
+Konu çakışma önceliği: kaynak (`teacher` > `task` > `diagnosis` > `ai_draft`), eşitse `evidenceCount`, sonra `at`. Etiket, rota ve ders listeleri birleşir; `tasks.total` büyük olan, `recent` birleşip son 8; özet `approved` > `draft` > `none`; diğer alanlar `updatedAt`'i yeni olandan. Sonuç `rev = max+1`, imzasız. `diffDefter`'de `not_measured` olan ya da baseline'da olmayan konular iyileşen/kötüleşen sayılmaz.
 
 ## 4. Teşhis ve görev mantığı (B-02/B-04 mantığı) — `packages/shared/src/diagnosis/`
 
@@ -92,11 +96,11 @@ export interface DiagKit { kitId: string; grade: number; subject: Subject; items
 export interface DiagAnswer { itemId: string; chosen: 0|1|2; }
 export function planNextItem(kit: DiagKit, answers: DiagAnswer[]): DiagItem | null;   // medium → (yanlışsa) easy akışı
 export function scoreKit(kit: DiagKit, answers: DiagAnswer[]): { topicId: string; state: TopicState; confidence: number }[];
-export function applyDiagnosis(d: YolDefteriV1, res: ReturnType<typeof scoreKit>): YolDefteriV1;
-export function applyTaskResult(d: YolDefteriV1, taskId: string, topicId: string, result: 'ok'|'partial'|'retry'): YolDefteriV1;
+export function applyDiagnosis(d: YolDefteriV1, res: ReturnType<typeof scoreKit>, now?: number): YolDefteriV1;
+export function applyTaskResult(d: YolDefteriV1, taskId: string, topicId: string, result: 'ok'|'partial'|'retry', now?: number): YolDefteriV1;
 ```
 
-Puanlama: medium doğru → mastered (0.65); medium yanlış + easy doğru → in_progress (0.55); ikisi yanlış → needs_support (0.55); tek yanıt eksikse not_measured. Tek yanlış asla tek başına needs_support yapmaz. Görev sonucu: ok → durum bir adım iyileşir (needs_support→in_progress→mastered, ardışık 2 ok şartı mastered için); partial → değişmez, güven +0.05; retry → en kötü durum korunur.
+Puanlama: medium doğru → mastered (0.65); medium yanlış + easy doğru → in_progress (0.55); ikisi yanlış → needs_support (0.55); tek yanıt eksikse not_measured. Tek yanlış asla tek başına needs_support yapmaz. Görev sonucu: ok → durum bir adım iyileşir (needs_support→in_progress→mastered, ardışık 2 ok şartı mastered için); partial → değişmez, güven +0.05; retry → en kötü durum korunur. (M1 ayrıntısı: ok güven +0.1; not_measured + ok → in_progress; retry durumu ve güveni değiştirmez. Her iki fonksiyon rev artırmaz, çağıran `bump()` eder. Defterde olmayan konu eklenmez, başlık yalnızca haritadan gelir.)
 
 ## 5. Ortak YZ içerik tipleri — `packages/shared/src/api/`
 

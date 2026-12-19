@@ -63,6 +63,8 @@ export const DefterSigSchema = z.strictObject({
   value: z.string().min(1),
   signedAt: epochSec,
   demo: z.literal(true),
+  /** İmza açık anahtarı: kompakt P-256 JWK "x.y" (base64url). kid bunun parmak izidir. */
+  pk: z.string().regex(/^[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{43}$/),
 });
 export type DefterSig = z.infer<typeof DefterSigSchema>;
 
