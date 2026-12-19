@@ -12,35 +12,33 @@ import { prepareForDeparture } from './departure';
 
 async function approved() {
   const key = await generateSigningKey();
-  const d = await approveAndSign(fixtureDefter(), key, T0);
-  return { d, key };
+  return approveAndSign(fixtureDefter(), key, T0);
 }
 
 describe('prepareForDeparture', () => {
-  it('imzalı defterde çıkışa hazırla sahte "onaydan sonra yeni görev" notu üretmez', async () => {
-    const { d, key } = await approved();
-    const out = await prepareForDeparture(d, async () => key, T0 + 600);
+  it('imzalı defterde rev/updatedAt değişmez, imza geçerli kalır, sahte "yeni görev" notu yok', async () => {
+    const d = await approved();
+    const out = prepareForDeparture(d, T0 + 600);
     expect(out.trip.phase).toBe('road');
     expect(out.trip.leftAt).toBe(T0 + 600);
+    expect(out.rev).toBe(d.rev);
+    expect(out.updatedAt).toBe(d.updatedAt);
     expect(hasPostSignProgress(out)).toBe(false);
     const dec = await decodeDefter(encodeDefter(out, {}).code);
     expect(dec).toMatchObject({ ok: true, status: 'signed_valid', hasPostSignProgress: false });
   });
 
   it('çocuk imzadan sonra gerçekten görev yaptıysa uyarı korunur', async () => {
-    const { d, key } = await approved();
-    const progressed = bump(d, T0 + 300);
-    const out = await prepareForDeparture(progressed, async () => key, T0 + 600);
+    const d = bump(await approved(), T0 + 300);
+    const out = prepareForDeparture(d, T0 + 600);
     expect(hasPostSignProgress(out)).toBe(true);
-    expect(out.sig?.signedAt).toBe(T0);
   });
 
-  it('imzasız defterde imza eklenmez; anahtar hatasında kayıt yine yapılır', async () => {
+  it('imzasız defterde sürüm artar; zaten road ise defter aynen döner', () => {
     const plain = fixtureDefter();
-    const a = await prepareForDeparture(plain, async () => Promise.reject(new Error('x')), T0 + 5);
+    const a = prepareForDeparture(plain, T0 + 5);
+    expect(a.rev).toBe(plain.rev + 1);
     expect(a.sig).toBeUndefined();
-    const { d } = await approved();
-    const b = await prepareForDeparture(d, async () => Promise.reject(new Error('x')), T0 + 5);
-    expect(b.trip.phase).toBe('road');
+    expect(prepareForDeparture(a, T0 + 99)).toBe(a);
   });
 });
