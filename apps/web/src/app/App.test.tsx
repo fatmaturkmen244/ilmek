@@ -1,8 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import type { YolDefteriV1 } from '@ilmek/shared';
 import { createRepo, useAppStore } from '../store';
 import { App, AppContent } from './App';
+
+const SAMPLE_DEFTER: YolDefteriV1 = {
+  v: 1,
+  id: 'abcdef1234567890',
+  alias: 'Deniz',
+  grade: 3,
+  subjects: ['matematik'],
+  prefs: { format: 'visual', tts: true, extraTime: false },
+  topics: [],
+  tasks: { total: 0, recent: [] },
+  trip: { phase: 'before', routeCodes: [] },
+  handoff: { lines: ['', ''], status: 'none', origin: 'template' },
+  noteTags: [],
+  rev: 1,
+  parentRev: 0,
+  updatedAt: 1700000000,
+};
 
 describe('App kabuğu ve K4 entegrasyonu', () => {
   beforeEach(() => {
@@ -17,8 +35,27 @@ describe('App kabuğu ve K4 entegrasyonu', () => {
       expect(screen.getByRole('heading', { name: /İlmek/i })).toBeTruthy();
     });
     expect(screen.getByTestId('onboarding-start')).toBeTruthy();
+    expect(screen.getByTestId('nav-student')).toBeTruthy();
+    expect(screen.getByTestId('nav-teacher')).toBeTruthy();
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+
+  it('aktif defter varken ana ekranda E2E testid kancalarını (home-start-diagnosis, home-start-task) gösterir', async () => {
+    const repo = createRepo(`test-home-${Math.random()}`);
+    await repo.saveActive(SAMPLE_DEFTER);
+    useAppStore.getState().setRepo(repo);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppContent />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('home-start-diagnosis')).toBeTruthy();
+      expect(screen.getByTestId('home-start-task')).toBeTruthy();
+    });
   });
 
   it('/ogretmen rotasında K4 öğretmen panelini açar ve rıza yokken ağ isteği atmaz', async () => {
