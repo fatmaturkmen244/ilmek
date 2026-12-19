@@ -1,0 +1,143 @@
+// B-02: DiagnosisPlayer — planNextItem ile çevrimdışı tek soru akışı, olumsuz skor yok.
+import { useMemo, useState } from 'react';
+import { planNextItem, type DiagAnswer, type DiagKit } from '@ilmek/shared';
+import { SES_METIN, TESHIS_METIN } from '../../app/metin';
+import { useSpeech } from '../../pwa/tts';
+import { BigButton, ProgressDots, ReviewBadge } from '../../ui';
+
+export interface DiagnosisPlayerProps {
+  kit: DiagKit;
+  onDone: (answers: DiagAnswer[]) => void;
+}
+
+export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
+  const [answers, setAnswers] = useState<DiagAnswer[]>([]);
+  const [completed, setCompleted] = useState(false);
+  const speech = useSpeech();
+
+  const totalTopics = useMemo(() => new Set(kit.items.map((i) => i.topicId)).size, [kit.items]);
+  const currentItem = useMemo(
+    () => (completed ? null : planNextItem(kit, answers)),
+    [kit, answers, completed],
+  );
+
+  const answeredTopicCount = useMemo(() => {
+    const answeredIds = new Set(answers.map((a) => a.itemId));
+    const doneTopics = new Set(
+      kit.items.filter((i) => answeredIds.has(i.itemId)).map((i) => i.topicId),
+    );
+    return Math.min(totalTopics - 1, doneTopics.size);
+  }, [answers, kit.items, totalTopics]);
+
+  const handleChoose = (chosen: 0 | 1 | 2) => {
+    if (!currentItem) return;
+    speech.stop();
+    const nextAnswers: DiagAnswer[] = [...answers, { itemId: currentItem.itemId, chosen }];
+    setAnswers(nextAnswers);
+    const nextItem = planNextItem(kit, nextAnswers);
+    if (!nextItem) {
+      setCompleted(true);
+      onDone(nextAnswers);
+    }
+  };
+
+  if (completed || !currentItem) {
+    return (
+      <section
+        className="space-y-4 rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center"
+        data-testid="diagnosis-complete"
+      >
+        <p aria-hidden="true" className="text-4xl">
+          🌟
+        </p>
+        <h2 className="text-2xl font-extrabold text-emerald-950">
+          {TESHIS_METIN.tamamlandiBaslik}
+        </h2>
+        <p className="text-base font-semibold text-emerald-900">
+          {TESHIS_METIN.tamamlandiAciklama}
+        </p>
+      </section>
+    );
+  }
+
+  const spokenText = [
+    currentItem.passage ?? '',
+    currentItem.stem,
+    ...currentItem.options.map((opt, idx) => `${idx + 1}. seçenek: ${opt}`),
+  ]
+    .filter(Boolean)
+    .join('. ');
+
+  return (
+    <section
+      className="space-y-4 rounded-3xl border-2 border-slate-300 bg-white p-5"
+      data-testid="diagnosis-player"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ReviewBadge status={kit.reviewStatus} />
+        <button
+          type="button"
+          onClick={() => (speech.speaking ? speech.stop() : speech.speak(spokenText))}
+          className="min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer"
+          data-testid="diagnosis-listen"
+        >
+          {speech.speaking ? `⏹ ${TESHIS_METIN.dur}` : `🔊 ${TESHIS_METIN.dinle}`}
+        </button>
+      </div>
+
+      <ProgressDots
+        total={Math.max(1, totalTopics)}
+        current={answeredTopicCount}
+        label="Keşif ilerlemesi"
+      />
+
+      {speech.showFallbackNotice ? (
+        <p className="rounded-xl bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-950">
+          {SES_METIN.destekYokUyari}
+        </p>
+      ) : null}
+
+      {currentItem.passage ? (
+        <div
+          className={[
+            'rounded-2xl border-2 p-4 text-base leading-relaxed text-slate-900 transition-colors',
+            speech.highlighted ? 'border-blue-700 bg-blue-50' : 'border-slate-200 bg-slate-50',
+          ].join(' ')}
+        >
+          <p className="mb-1 text-xs font-extrabold uppercase tracking-wide text-slate-600">
+            {TESHIS_METIN.soruMetinBaslik}
+          </p>
+          <p>{currentItem.passage}</p>
+        </div>
+      ) : null}
+
+      <h2
+        className={[
+          'rounded-2xl p-2 text-xl font-extrabold leading-snug text-slate-950 transition-colors',
+          speech.highlighted ? 'bg-blue-50' : '',
+        ].join(' ')}
+        data-testid="diagnosis-stem"
+      >
+        {currentItem.stem}
+      </h2>
+
+      <div className="space-y-3 pt-1">
+        {currentItem.options.map((opt, idx) => {
+          const choice = idx as 0 | 1 | 2;
+          return (
+            <BigButton
+              key={`${currentItem.itemId}-${idx}`}
+              variant="secondary"
+              fullWidth
+              icon={['A', 'B', 'C'][idx]}
+              onClick={() => handleChoose(choice)}
+              data-testid={`diagnosis-option-${idx}`}
+            >
+              {opt}
+            </BigButton>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

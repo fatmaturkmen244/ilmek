@@ -4,26 +4,44 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// K3'e ait. M0'da K1 tarafından boş kabuk olarak kuruldu.
+// K3'e ait. PWA + Vitest yapılandırması.
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      includeAssets: ['icon.svg'],
       manifest: {
-        name: 'İlmek',
+        name: 'İlmek — Yol Defteri',
         short_name: 'İlmek',
+        description: 'Öğrenme sürekliliğini taşıyan, çevrimdışı çalışan Türkçe öğrenme uygulaması.',
         lang: 'tr',
         start_url: '/',
+        scope: '/',
         display: 'standalone',
-        background_color: '#ffffff',
+        background_color: '#faf8f5',
         theme_color: '#1d4ed8',
-        icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        icons: [
+          {
+            src: '/icon.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
+            purpose: 'any maskable',
+          },
+        ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+      },
     }),
   ],
   server: { proxy: { '/api': 'http://localhost:8787' } },
-  test: { environment: 'jsdom', include: ['src/**/*.test.tsx'] },
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/testSetup.ts'],
+  },
 });
