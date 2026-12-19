@@ -3,6 +3,8 @@ import QRCode from 'qrcode';
 import { encodeDefter, type EncodeResult, type YolDefteriV1 } from '@ilmek/shared';
 import { BigButton } from '../../ui';
 
+const SUBJECT_NAME = { matematik: 'Matematik', turkce: 'Türkçe', fen: 'Fen Bilimleri' } as const;
+
 export interface QrDisplayProps {
   defter: YolDefteriV1;
 }
@@ -149,7 +151,7 @@ export function QrDisplay({ defter }: QrDisplayProps) {
         <h1 style={{ fontSize: '36pt', fontWeight: 700 }}>Yol Defteri</h1>
         {dataUrl && <img src={dataUrl} alt="" style={{ width: '110mm', height: '110mm' }} />}
         <p style={{ fontSize: '20pt', marginTop: '8mm' }}>
-          {defter.grade}. sınıf · {defter.subjects.join(', ')}
+          {defter.grade}. sınıf · {defter.subjects.map((x) => SUBJECT_NAME[x]).join(', ')}
         </p>
         {lines.length > 0 ? (
           lines.map((l, i) => (
