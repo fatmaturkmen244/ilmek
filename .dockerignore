@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/dist
+coverage
+**/coverage
+.env
+.env.*
+!.env.example
+.git
+.cache
+playwright-report
+test-results
