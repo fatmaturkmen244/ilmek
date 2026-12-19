@@ -38,7 +38,15 @@ export default defineConfig({
       },
     }),
   ],
-  server: { proxy: { '/api': 'http://localhost:8787' } },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8787',
+        timeout: 300_000,
+        proxyTimeout: 300_000,
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
