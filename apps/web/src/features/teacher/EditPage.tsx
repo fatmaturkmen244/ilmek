@@ -44,14 +44,18 @@ export function EditPage() {
   const [showQr, setShowQr] = useState(false);
   const [verify, setVerify] = useState<VerifyStatus | null>(null);
 
-  useEffect(() => {
+  // Kayıtlı özet/not dışarıdan değişince (oluştur, kaydet, onay) alanları eşitle; yazarken ezme.
+  const syncKey = defter
+    ? `${defter.id}|${defter.handoff.status}|${defter.handoff.lines.join('\n')}|${defter.note ?? ''}`
+    : '';
+  const [prevKey, setPrevKey] = useState('');
+  if (syncKey !== prevKey) {
+    setPrevKey(syncKey);
     if (defter) {
       setLines([defter.handoff.lines[0], defter.handoff.lines[1]]);
       setNoteText(defter.note ?? '');
     }
-    // yalnızca defter kimliği ve onay durumu değişince eşitle (yazarken ezme)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defter?.id, defter?.handoff.status, defter?.rev]);
+  }
 
   useEffect(() => {
     if (!defter) return;
