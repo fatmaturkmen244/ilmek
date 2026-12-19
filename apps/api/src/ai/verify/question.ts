@@ -46,7 +46,11 @@ export const normalizeText = (s: string) =>
 
 const META_OPTION = /hepsi|hiçbiri|yukarıdaki|aşağıdaki/u;
 const OPTION_LETTER =
-  /(?<!\p{L})[abc]\s*(?:şıkkı|seçeneği|\))|(?:birinci|ikinci|üçüncü|ilk|son) (?:şık|seçenek)/u;
+  /(?<!\p{L})[abc]\s*(?:şıkkı|seçeneği)|(?:birinci|ikinci|üçüncü|ilk|son) (?:şık|seçenek)/u;
+
+/** Rakam, sayı sözcüğü, Romen rakamı veya sayılacak şekil: hesapla denetlenebilir bir soru. */
+const QUANTITY =
+  /\d|\p{Extended_Pictographic}|[\u25A0-\u25FF\u2B00-\u2BFF]|(?<!\p{L})[IVXLCDM]+(?!\p{L})|(?<!\p{L})(?:iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz|bin|yarım|yarısı|çeyrek|düzine|deste)(?!\p{L})/u;
 
 /** Madde 2, 4 ve 6: anahtar doğruluğu ve biçim. Geçerse uygulanan denetimlerin listesi döner. */
 export function checkQuestion(
@@ -65,8 +69,11 @@ export function checkQuestion(
   if (ctx.subject === 'matematik') {
     const parsed = q.options.map(parseQuantity);
     const [a, b, c] = parsed;
-    if (a && b && c) {
-      // Tüm seçenekler sayısalsa hesap zorunludur: "calc yazmadım" diyerek denetimden kaçılamaz.
+    // "Karenin kaç kenarı var?" gibi içinde hiç nicelik geçmeyen bilgi sorusunda hesaplanacak işlem yoktur;
+    // bunu çözücü denetler ve öğe 'recompute' işareti taşımaz.
+    const factual = !QUANTITY.test([q.stem, ...ctx.passages].join(' '));
+    if (a && b && c && !factual) {
+      // Seçenekler ve soru sayısalsa hesap zorunludur: "calc yazmadım" diyerek denetimden kaçılamaz.
       const expected = q.calc ? evaluate(q.calc) : null;
       if (!expected || !/[-+*/^(]/.test(q.calc!.replace(/^-/, ''))) return fail('recompute');
       const stemNumbers = [...q.stem.concat(' ', ...ctx.passages).matchAll(/\d+/g)].map(
@@ -80,9 +87,8 @@ export function checkQuestion(
       if (!matches[q.correctIndex] || matches.filter(Boolean).length !== 1)
         return fail('recompute');
       checks.push('recompute');
-    } else if (q.calc) {
-      return fail('recompute');
     }
+    // Sayı olmayan seçenekte (ör. "VII") calc yok sayılır: denetlenmiş gibi işaretlenmez, çözücüye kalır.
     if (findWrongEquation(q.explainShort)) return fail('equation');
   } else if (ctx.passages.length === 0) {
     return fail('passage');

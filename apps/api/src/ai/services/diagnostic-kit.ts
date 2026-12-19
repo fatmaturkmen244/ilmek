@@ -50,6 +50,17 @@ async function generate(
     subject,
     refs: [...slots.keys()],
     observer: deps.observer,
+    label: 'teşhis kiti',
+    // Bir konu ancak iki sorusu da doğrulandıysa verilir. Konuların en az yarısı tamamsa kit yeterlidir;
+    // gelmeyen konular defterde "henüz ölçülmedi" kalır ve sonraki kitte yeniden istenir.
+    selectSufficient: (accepted) => {
+      const complete = topics.filter((t) =>
+        [...slots].every(([ref, s]) => s.topic.id !== t.id || accepted.has(ref)),
+      );
+      if (complete.length < Math.ceil(topics.length / 2)) return null;
+      const ids = new Set(complete.map((t) => t.id));
+      return [...slots].filter(([, s]) => ids.has(s.topic.id)).map(([ref]) => ref);
+    },
     generate: async (open) => {
       const out = await deps.llm.generator.generateJson({
         system: DIAGNOSTIC_KIT_PROMPT,
@@ -65,7 +76,7 @@ async function generate(
         }),
         schemaName: 'diagnostic_kit',
         zod: envelope,
-        maxTokens: 12_000,
+        maxTokens: 24_000,
       });
       return out.items as unknown[];
     },

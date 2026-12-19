@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { loadConfig } from '../../config.js';
 import { HttpError } from '../../middleware.js';
@@ -13,6 +13,10 @@ const reply = {
     usageMetadata: { promptTokenCount: 3, candidatesTokenCount: 4 },
   }),
   openai: (t: string) => ({
+    choices: [{ message: { content: t } }],
+    usage: { prompt_tokens: 3, completion_tokens: 4 },
+  }),
+  groq: (t: string) => ({
     choices: [{ message: { content: t } }],
     usage: { prompt_tokens: 3, completion_tokens: 4 },
   }),
@@ -47,6 +51,10 @@ function client(
   };
 }
 
+let warn: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+});
 afterEach(() => vi.restoreAllMocks());
 
 describe('HttpLlmClient', () => {
@@ -101,6 +109,62 @@ describe('HttpLlmClient', () => {
       ).not.toContain(KEY);
     }
     expect(JSON.stringify(logs.map((l) => l.mock.calls))).not.toContain(KEY);
+  });
+
+  it('yeniden denemenin nedenini, içerik sızdırmadan loglar', async () => {
+    const { llm } = client([
+      () => json({ error: 'gizli gövde' }, 503),
+      () => json(reply.gemini('{"a":')),
+      () => json(reply.gemini('{"a":"gizli çıktı"}')),
+    ]);
+    await expect(llm.generateJson(args)).rejects.toMatchObject({ code: 'AI_UNAVAILABLE' });
+    const log = warn.mock.calls.flat().join('\n');
+    expect(log).toContain('durum 503 (deneme 1/3)');
+    expect(log).toContain('yarım kaldı (deneme 2/3)');
+    expect(log).toContain('şemaya uymuyor (deneme 3/3)');
+    expect(log).not.toContain('gizli');
+  });
+
+  it('zaman aşımını ve 429 bekleme süresini ayırt eder', async () => {
+    vi.useFakeTimers();
+    try {
+      const { llm, fetchMock } = client([
+        () => Promise.reject(new DOMException('x', 'TimeoutError')),
+        () => new Response('{}', { status: 429, headers: { 'retry-after': '7' } }),
+        () => json(reply.gemini('{"a":3}')),
+      ]);
+      const result = llm.generateJson(args);
+      await vi.advanceTimersByTimeAsync(6_900);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(200);
+      await expect(result).resolves.toEqual({ a: 3 });
+      const log = warn.mock.calls.flat().join('\n');
+      expect(log).toContain('zaman aşımı');
+      expect(log).toContain('kullanım sınırı (429)');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('groq: yanıt boyutunu kısar, 400 ve 429 sonrası daha çok dener', async () => {
+    const { llm, fetchMock } = client(
+      [
+        () => json({}, 400),
+        () => new Response('{}', { status: 429, headers: { 'retry-after': '0.001' } }),
+        () => new Response('{}', { status: 429, headers: { 'retry-after': '0.001' } }),
+        () => json(reply.groq('{"a":4}')),
+      ],
+      'groq',
+    );
+    await expect(llm.generateJson({ ...args, maxTokens: 24_000 })).resolves.toEqual({ a: 4 });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)).max_completion_tokens).toBe(5_500);
+  });
+
+  it('groq: geçersiz anahtarda yeniden denemez', async () => {
+    const { llm, fetchMock } = client([() => json({}, 401)], 'groq');
+    await expect(llm.generateJson(args)).rejects.toMatchObject({ retryable: false });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('geçersiz anahtarda yeniden denemez', async () => {

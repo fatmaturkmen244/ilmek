@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Usage } from './types.js';
 
-export const PROVIDERS = ['gemini', 'openai', 'anthropic'] as const;
+export const PROVIDERS = ['gemini', 'openai', 'anthropic', 'groq'] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
 export interface ProviderCall {
@@ -14,11 +14,33 @@ export interface ProviderCall {
 }
 
 interface ProviderSpec {
+  /** Varsayılan 2 (http-client.ts). */
+  maxRetries?: number;
+  /** Groq, model geçersiz JSON yazınca 400 döner; bu yeniden denemeyle düzelebilir. */
+  retryBadRequest?: boolean;
   request(call: ProviderCall): { url: string; headers: Record<string, string>; body: unknown };
   parse(json: unknown): { text: string; usage: Usage };
 }
 
 const count = z.number().catch(0);
+
+const GROQ_MAX_TOKENS = 5_500;
+
+const parseChatCompletion: ProviderSpec['parse'] = (json) => {
+  const r = z
+    .object({
+      choices: z.array(z.object({ message: z.object({ content: z.string() }) })).min(1),
+      usage: z.object({ prompt_tokens: count, completion_tokens: count }).optional(),
+    })
+    .parse(json);
+  return {
+    text: r.choices[0]!.message.content,
+    usage: {
+      inputTokens: r.usage?.prompt_tokens ?? 0,
+      outputTokens: r.usage?.completion_tokens ?? 0,
+    },
+  };
+};
 
 // Anahtar her zaman başlıkta gider; URL'ye konursa erişim günlüklerine sızabilir.
 export const PROVIDER_SPECS: Record<Provider, ProviderSpec> = {
@@ -81,21 +103,29 @@ export const PROVIDER_SPECS: Record<Provider, ProviderSpec> = {
         max_completion_tokens: maxTokens,
       },
     }),
-    parse: (json) => {
-      const r = z
-        .object({
-          choices: z.array(z.object({ message: z.object({ content: z.string() }) })).min(1),
-          usage: z.object({ prompt_tokens: count, completion_tokens: count }).optional(),
-        })
-        .parse(json);
-      return {
-        text: r.choices[0]!.message.content,
-        usage: {
-          inputTokens: r.usage?.prompt_tokens ?? 0,
-          outputTokens: r.usage?.completion_tokens ?? 0,
-        },
-      };
-    },
+    parse: parseChatCompletion,
+  },
+  // OpenAI uyumlu uç nokta. Ücretsiz katmanda dakikalık token sınırı dar ve istenen üst sınır da
+  // bu kotadan düşebildiği için yanıt boyutu kısılır, sınır dolunca daha çok kez beklenir.
+  groq: {
+    maxRetries: 4,
+    retryBadRequest: true,
+    request: ({ apiKey, model, system, user, temperature, maxTokens }) => ({
+      url: 'https://api.groq.com/openai/v1/chat/completions',
+      headers: { authorization: `Bearer ${apiKey}` },
+      body: {
+        model,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+        ],
+        response_format: { type: 'json_object' },
+        temperature,
+        max_completion_tokens: Math.min(maxTokens, GROQ_MAX_TOKENS),
+        ...(model.includes('gpt-oss') ? { reasoning_effort: 'low', include_reasoning: false } : {}),
+      },
+    }),
+    parse: parseChatCompletion,
   },
   anthropic: {
     request: ({ apiKey, model, system, user, temperature, maxTokens }) => ({
