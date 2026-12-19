@@ -1,5 +1,5 @@
 // B-04: TaskPlayer — çevrimdışı adım adım görev + mini kontrol + tebrik + hata bildir.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MicroTask, TaskResult } from '@ilmek/shared';
 import { GOREV_METIN, SES_METIN } from '../../app/metin';
 import { useSpeech } from '../../pwa/tts';
@@ -22,11 +22,33 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [finished, setFinished] = useState(false);
   const [flagDialogOpen, setFlagDialogOpen] = useState(false);
 
+  useEffect(() => {
+    if (!saving) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [saving]);
+
   const isCheckStep = stepIdx >= task.steps.length;
   const currentStep = !isCheckStep ? task.steps[stepIdx] : null;
+
+  const completeWith = async (result: TaskResult) => {
+    setFinished(true);
+    setSaving(true);
+    try {
+      await onDone(result);
+      setSaved(true);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleChooseOption = async (idx: 0 | 1 | 2) => {
     if (saving || finished) return;
@@ -38,22 +60,10 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
     if (idx === task.check.correctIndex) {
       const result: TaskResult = nextAttempts === 1 ? 'ok' : 'partial';
       setFeedback(task.check.explainShort);
-      setSaving(true);
-      try {
-        await onDone(result);
-        setFinished(true);
-      } finally {
-        setSaving(false);
-      }
+      await completeWith(result);
     } else if (nextAttempts >= 2) {
       setFeedback(`${GOREV_METIN.tekrarDeneNot} ${task.check.explainShort}`);
-      setSaving(true);
-      try {
-        await onDone('retry');
-        setFinished(true);
-      } finally {
-        setSaving(false);
-      }
+      await completeWith('retry');
     } else {
       setFeedback(GOREV_METIN.tekrarDeneNot);
     }
@@ -71,12 +81,15 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
       <section
         className="space-y-4 rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center"
         data-testid="task-complete"
+        data-saved={saved ? 'true' : 'false'}
       >
         <p aria-hidden="true" className="text-4xl">
           🎉
         </p>
         <h2 className="text-2xl font-extrabold text-emerald-950">{GOREV_METIN.tebrikBaslik}</h2>
-        <p className="text-base font-semibold text-emerald-900">{GOREV_METIN.tebrikAciklama}</p>
+        <p className="text-base font-semibold text-emerald-900">
+          {saving ? 'İlerlemen cihazına kaydediliyor...' : GOREV_METIN.tebrikAciklama}
+        </p>
         {feedback ? (
           <p className="rounded-2xl border border-emerald-700 bg-white p-3.5 text-sm font-semibold text-slate-900">
             {feedback}
