@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { YolDefteriV1 } from '@ilmek/shared';
-import { codeOf, fixtureDefter, signedDefter } from '../qr/testFixture';
+import { T0, codeOf, fixtureDefter, signedDefter } from '../qr/testFixture';
 import { buildFirstDay } from './firstDay';
 import { planReceive } from './receive';
 import { MemoryRouter } from 'react-router-dom';
@@ -71,6 +71,21 @@ describe('planReceive', () => {
     const p = planReceive(a, other);
     expect(p.kind).toBe('replace_needs_confirm');
     if (p.kind === 'replace_needs_confirm') expect(p.existingAlias).toBe('fixture');
+  });
+});
+
+describe('FirstDayCard onay etiketi', () => {
+  it('imza geçersizse "Öğretmen onaylı" yazmaz', () => {
+    const approved = fixtureDefter({
+      handoff: { lines: ['A.', 'B.'], status: 'approved', origin: 'teacher_edit', approvedAt: T0 },
+    });
+    const { rerender } = render(<FirstDayCard defter={approved} verifyStatus="signed_valid" />);
+    expect(screen.getByText('Öğretmen onaylı')).toBeTruthy();
+    rerender(<FirstDayCard defter={approved} verifyStatus="signature_invalid" />);
+    expect(screen.queryByText('Öğretmen onaylı')).toBeNull();
+    expect(screen.getByText('Onay doğrulanamadı')).toBeTruthy();
+    rerender(<FirstDayCard defter={approved} verifyStatus="unsigned" />);
+    expect(screen.getByText('Onay işaretli ama imzasız')).toBeTruthy();
   });
 });
 

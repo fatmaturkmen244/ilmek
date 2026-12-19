@@ -1,10 +1,17 @@
-import type { YolDefteriV1 } from '@ilmek/shared';
+import type { VerifyStatus, YolDefteriV1 } from '@ilmek/shared';
 import { buildFirstDay } from './firstDay';
 import { NOTE_TAG_TEXT, PHASE_TEXT, SUBJECT_TEXT } from './labels';
 import { StatusBadge } from '../../ui';
 
 /** A-03: İlk Gün Kartı. Önce güçlü yönler; 10 saniyede okunacak sade düzen. */
-export function FirstDayCard({ defter }: { defter: YolDefteriV1 }) {
+export function FirstDayCard({
+  defter,
+  verifyStatus,
+}: {
+  defter: YolDefteriV1;
+  /** Okunan kodun doğrulama sonucu; verilirse onay etiketi buna göre yazılır. */
+  verifyStatus?: VerifyStatus;
+}) {
   const f = buildFirstDay(defter);
   return (
     <article
@@ -30,7 +37,7 @@ export function FirstDayCard({ defter }: { defter: YolDefteriV1 }) {
               </p>
             ))}
             <p className="mt-1 text-base text-slate-700">
-              {f.summary.status === 'approved' ? 'Öğretmen onaylı' : 'Onaysız taslak'}
+              {approvalLabel(f.summary.status, verifyStatus)}
             </p>
           </>
         ) : (
@@ -87,4 +94,12 @@ export function FirstDayCard({ defter }: { defter: YolDefteriV1 }) {
       </section>
     </article>
   );
+}
+
+/** İmza geçersizse içerik "onaylı" gösterilmez; bant ile kart birbirini yalanlamasın. */
+export function approvalLabel(handoffStatus: string, verify?: VerifyStatus): string {
+  if (verify === 'signature_invalid') return 'Onay doğrulanamadı';
+  if (handoffStatus !== 'approved') return 'Onaysız taslak';
+  if (verify === 'unsigned') return 'Onay işaretli ama imzasız';
+  return 'Öğretmen onaylı';
 }

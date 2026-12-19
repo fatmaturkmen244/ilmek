@@ -64,7 +64,7 @@ export function ReceiverPage() {
           {(baseline || loaded.defter.trip.returnedAt) && baseline !== undefined && (
             <DiffBand baseline={baseline} current={loaded.defter} />
           )}
-          <FirstDayCard defter={loaded.defter} />
+          <FirstDayCard defter={loaded.defter} verifyStatus={loaded.status} />
           <CompetencyMap defter={loaded.defter} />
 
           {saved === 'saved' && (
