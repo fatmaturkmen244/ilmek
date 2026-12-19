@@ -18,8 +18,13 @@ test('yedek kod alınır, cihaz silinir, koddan defter aynen geri gelir', async 
   await page.getByTestId('qr-import-submit').click();
   await expect(page.getByTestId('verify-banner')).toHaveAttribute('data-status', 'unsigned');
 
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: new RegExp(ALIAS) })).toBeVisible();
+  // IndexedDB yazımı asenkron: tam sayfa yüklemesinde defter görünene kadar yeniden dene
+  await expect(async () => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: new RegExp(ALIAS) })).toBeVisible({
+      timeout: 2_000,
+    });
+  }).toPass({ timeout: 20_000 });
   // Geri yüklenen defterin kodu ilk yedekle aynıdır (kayıpsız)
   expect(await exportCode(page)).toBe(code);
 });

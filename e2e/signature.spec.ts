@@ -66,12 +66,21 @@ test('imzadan sonra çocuk görev yapar: imza geçerli, ilerleme notu görünür
 }) => {
   await onboard(page);
   await approveAndSign(page);
+  // Zaman damgaları epoch saniyedir: ilerleme imzayla aynı saniyede olursa updatedAt > signedAt
+  // sağlanmaz. Gerçek akışta görev dakikalar sonra yapılır; testte bir saniye beklenir.
+  await page.waitForTimeout(1_100);
 
   await page.goto('/ogrenci/gorevler');
   await page.getByTestId('prepare-pack-button').click();
   await page.getByRole('button', { name: 'Başla' }).first().click();
   await finishTask(page);
-  const code = await exportCode(page);
+  // Görev sonucu IndexedDB'ye yazılana kadar dışa aktarılan kodda ilerleme görünmeyebilir
+  let code = '';
+  await expect(async () => {
+    code = await exportCode(page);
+    const dec = await decodeDefter(code);
+    expect(dec.ok && dec.hasPostSignProgress).toBe(true);
+  }).toPass({ timeout: 20_000 });
 
   const receiver = await (await browser.newContext()).newPage();
   await receive(receiver, code);
