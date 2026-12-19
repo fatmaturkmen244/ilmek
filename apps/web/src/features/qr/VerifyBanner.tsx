@@ -20,6 +20,7 @@ export function VerifyBanner({ status, hasPostSignProgress = false }: VerifyBann
   return (
     <div
       role="status"
+      data-testid="verify-banner"
       data-status={status}
       className={`flex gap-3 rounded-lg border-2 p-4 ${TONE_CLASS[v.tone]}`}
     >
@@ -30,7 +31,9 @@ export function VerifyBanner({ status, hasPostSignProgress = false }: VerifyBann
         <p className="text-lg font-bold">{v.title}</p>
         <p className="text-base">{v.detail}</p>
         {status === 'signed_valid' && hasPostSignProgress && (
-          <p className="mt-2 text-base font-medium">{POST_SIGN_PROGRESS_TEXT}</p>
+          <p data-testid="verify-post-sign-progress" className="mt-2 text-base font-medium">
+            {POST_SIGN_PROGRESS_TEXT}
+          </p>
         )}
       </div>
     </div>

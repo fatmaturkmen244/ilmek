@@ -50,7 +50,9 @@ export function SenderPage() {
             Hazırla düğmesi bugünkü durumu kaydeder. Çocuk döndüğünde &quot;ayrıldığından beri ne
             değişti&quot; buna göre gösterilir.
           </p>
-          <BigButton onClick={() => void prepare()}>Durumu kaydet ve QR&apos;ı oluştur</BigButton>
+          <BigButton data-testid="sender-save-baseline" onClick={() => void prepare()}>
+            Durumu kaydet ve QR&apos;ı oluştur
+          </BigButton>
         </div>
       ) : (
         <QrDisplay defter={defter} />

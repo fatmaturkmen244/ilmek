@@ -79,7 +79,7 @@ export function QrDisplay({ defter }: QrDisplayProps) {
   };
 
   return (
-    <section aria-label="Yol Defteri QR kodu" className="space-y-4">
+    <section data-testid="qr-display" aria-label="Yol Defteri QR kodu" className="space-y-4">
       {defter.note && (
         <label className="flex min-h-[52px] items-center gap-3 text-lg">
           <input
@@ -106,6 +106,7 @@ export function QrDisplay({ defter }: QrDisplayProps) {
       <div className="no-print flex justify-center">
         {dataUrl ? (
           <img
+            data-testid="qr-image"
             src={dataUrl}
             alt="Yol Defteri QR kodu"
             className={`${full ? 'fixed inset-0 z-50 h-screen w-screen bg-white object-contain p-4' : 'h-72 w-72 max-w-full'} [image-rendering:pixelated]`}
@@ -122,18 +123,31 @@ export function QrDisplay({ defter }: QrDisplayProps) {
       )}
 
       <p className="no-print text-center text-sm text-slate-700">Kod uzunluğu: {length} karakter</p>
+      <p data-testid="qr-code-text" className="sr-only">
+        {code}
+      </p>
 
       <div className="no-print grid gap-3 sm:grid-cols-2">
-        <BigButton onClick={() => setFull(true)} disabled={!dataUrl}>
+        <BigButton data-testid="qr-fullscreen" onClick={() => setFull(true)} disabled={!dataUrl}>
           Tam ekran göster
         </BigButton>
-        <BigButton variant="secondary" onClick={download} disabled={!dataUrl}>
+        <BigButton
+          data-testid="qr-download"
+          variant="secondary"
+          onClick={download}
+          disabled={!dataUrl}
+        >
           PNG indir
         </BigButton>
-        <BigButton variant="secondary" onClick={copy}>
+        <BigButton data-testid="qr-copy" variant="secondary" onClick={copy}>
           {copied ? 'Kopyalandı ✓' : 'Kodu kopyala'}
         </BigButton>
-        <BigButton variant="secondary" onClick={() => window.print()} disabled={!dataUrl}>
+        <BigButton
+          data-testid="qr-print"
+          variant="secondary"
+          onClick={() => window.print()}
+          disabled={!dataUrl}
+        >
           Yazdır (kart)
         </BigButton>
       </div>

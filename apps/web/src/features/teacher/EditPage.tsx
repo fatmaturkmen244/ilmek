@@ -152,6 +152,8 @@ export function EditPage() {
           <label className="flex items-center gap-2 text-base">
             <span className="sr-only">{t.title} için durum</span>
             <select
+              data-testid={`topic-state-${t.id}`}
+              data-state={t.state}
               aria-label={`${t.title} için durum`}
               value={MEASURED.includes(t.state) ? t.state : ''}
               onChange={(e) => changeState(t, e.target.value as TopicState)}
@@ -213,7 +215,7 @@ export function EditPage() {
       <section aria-label="Devir özeti" className="space-y-3">
         <h2 className="text-2xl font-bold">Devir özeti</h2>
         <SummaryBadge status={h.status} origin={h.origin} />
-        <BigButton onClick={() => void generate()} disabled={busy}>
+        <BigButton data-testid="handoff-generate" onClick={() => void generate()} disabled={busy}>
           {aiAvailable ? 'Özet taslağı oluştur' : 'Şablondan özet oluştur'}
         </BigButton>
         {!aiAvailable && (
@@ -228,6 +230,7 @@ export function EditPage() {
             </label>
             <textarea
               id={`satir-${i}`}
+              data-testid={`handoff-line-${i + 1}`}
               value={lines[i]}
               rows={2}
               onChange={(e) => {
@@ -258,7 +261,11 @@ export function EditPage() {
           >
             Taslağı kaydet
           </BigButton>
-          <BigButton disabled={!!problem || busy || approved} onClick={() => void approve()}>
+          <BigButton
+            data-testid="handoff-approve-sign"
+            disabled={!!problem || busy || approved}
+            onClick={() => void approve()}
+          >
             Onayla ve imzala
           </BigButton>
         </div>
@@ -298,10 +305,19 @@ function SummaryBadge({
   status: 'none' | 'draft' | 'approved';
   origin: 'ai' | 'template' | 'teacher_edit';
 }) {
-  if (status === 'none') return <p className="text-lg text-slate-700">Henüz özet yok.</p>;
+  if (status === 'none')
+    return (
+      <p data-testid="handoff-status" data-status="none" className="text-lg text-slate-700">
+        Henüz özet yok.
+      </p>
+    );
   if (status === 'approved') {
     return (
-      <p className="rounded-lg border-2 border-green-700 bg-green-50 p-3 text-lg font-bold text-green-950">
+      <p
+        data-testid="handoff-status"
+        data-status="approved"
+        className="rounded-lg border-2 border-green-700 bg-green-50 p-3 text-lg font-bold text-green-950"
+      >
         ✓ Öğretmen onaylı
       </p>
     );
@@ -313,7 +329,11 @@ function SummaryBadge({
         ? 'Şablon taslağı, onay bekliyor'
         : 'Düzenlenmiş taslak, onay bekliyor';
   return (
-    <p className="rounded-lg border-2 border-amber-600 bg-amber-50 p-3 text-lg font-bold text-amber-950">
+    <p
+      data-testid="handoff-status"
+      data-status="draft"
+      className="rounded-lg border-2 border-amber-600 bg-amber-50 p-3 text-lg font-bold text-amber-950"
+    >
       ! {label}
     </p>
   );
