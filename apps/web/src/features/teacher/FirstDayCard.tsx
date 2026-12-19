@@ -1,7 +1,7 @@
 import type { YolDefteriV1 } from '@ilmek/shared';
 import { buildFirstDay } from './firstDay';
 import { NOTE_TAG_TEXT, PHASE_TEXT, SUBJECT_TEXT } from './labels';
-import { StateBadge } from './StateBadge';
+import { StatusBadge } from '../../ui';
 
 /** A-03: İlk Gün Kartı. Önce güçlü yönler; 10 saniyede okunacak sade düzen. */
 export function FirstDayCard({ defter }: { defter: YolDefteriV1 }) {
@@ -43,7 +43,7 @@ export function FirstDayCard({ defter }: { defter: YolDefteriV1 }) {
           <ul className="space-y-1">
             {f.strengths.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center gap-2 text-lg">
-                <StateBadge state={t.state} /> {t.title}
+                <StatusBadge state={t.state} /> {t.title}
               </li>
             ))}
           </ul>
@@ -58,7 +58,7 @@ export function FirstDayCard({ defter }: { defter: YolDefteriV1 }) {
           <ul className="space-y-1">
             {f.support.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center gap-2 text-lg">
-                <StateBadge state={t.state} /> {t.title}
+                <StatusBadge state={t.state} /> {t.title}
               </li>
             ))}
           </ul>

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { encodeDefter, type EncodeResult, type YolDefteriV1 } from '@ilmek/shared';
-import { Btn } from './Btn';
+import { BigButton } from '../../ui';
+
+const SUBJECT_NAME = { matematik: 'Matematik', turkce: 'Türkçe', fen: 'Fen Bilimleri' } as const;
 
 export interface QrDisplayProps {
   defter: YolDefteriV1;
@@ -115,25 +117,25 @@ export function QrDisplay({ defter }: QrDisplayProps) {
       </div>
       {full && (
         <div className="fixed bottom-4 left-0 right-0 z-[60] flex justify-center">
-          <Btn onClick={() => setFull(false)}>Kapat</Btn>
+          <BigButton onClick={() => setFull(false)}>Kapat</BigButton>
         </div>
       )}
 
       <p className="no-print text-center text-sm text-slate-700">Kod uzunluğu: {length} karakter</p>
 
       <div className="no-print grid gap-3 sm:grid-cols-2">
-        <Btn onClick={() => setFull(true)} disabled={!dataUrl}>
+        <BigButton onClick={() => setFull(true)} disabled={!dataUrl}>
           Tam ekran göster
-        </Btn>
-        <Btn variant="secondary" onClick={download} disabled={!dataUrl}>
+        </BigButton>
+        <BigButton variant="secondary" onClick={download} disabled={!dataUrl}>
           PNG indir
-        </Btn>
-        <Btn variant="secondary" onClick={copy}>
+        </BigButton>
+        <BigButton variant="secondary" onClick={copy}>
           {copied ? 'Kopyalandı ✓' : 'Kodu kopyala'}
-        </Btn>
-        <Btn variant="secondary" onClick={() => window.print()} disabled={!dataUrl}>
+        </BigButton>
+        <BigButton variant="secondary" onClick={() => window.print()} disabled={!dataUrl}>
           Yazdır (kart)
-        </Btn>
+        </BigButton>
       </div>
 
       <style>{`
@@ -149,7 +151,7 @@ export function QrDisplay({ defter }: QrDisplayProps) {
         <h1 style={{ fontSize: '36pt', fontWeight: 700 }}>Yol Defteri</h1>
         {dataUrl && <img src={dataUrl} alt="" style={{ width: '110mm', height: '110mm' }} />}
         <p style={{ fontSize: '20pt', marginTop: '8mm' }}>
-          {defter.grade}. sınıf · {defter.subjects.join(', ')}
+          {defter.grade}. sınıf · {defter.subjects.map((x) => SUBJECT_NAME[x]).join(', ')}
         </p>
         {lines.length > 0 ? (
           lines.map((l, i) => (
