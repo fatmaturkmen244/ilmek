@@ -28,7 +28,7 @@ export function SenderPage() {
 
   const prepare = async () => {
     let saved = defter;
-    const next = await prepareForDeparture(defter, () => repo.getSigningKey());
+    const next = prepareForDeparture(defter);
     await update(() => {
       saved = next;
       return next;
