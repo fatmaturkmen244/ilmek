@@ -114,7 +114,7 @@ export function DiagnosisPage() {
   if (activeKit) {
     return (
       <div className="space-y-4">
-        <DiagnosisPlayer kit={activeKit} onDone={(answers) => void handleDone(answers)} />
+        <DiagnosisPlayer kit={activeKit} onDone={handleDone} />
         {done ? (
           <div className="flex flex-col gap-3 sm:flex-row">
             <BigButton variant="primary" fullWidth onClick={() => navigate('/ogrenci/gorevler')}>

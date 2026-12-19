@@ -27,7 +27,7 @@ describe('TaskPlayer', () => {
     useAppStore.getState().setRepo(createRepo(`task-player-test-${Math.random()}`));
   });
 
-  it('adımları geçip mini kontrolde ilk doğruyla tebrik ekranı gösterir ve ok döner', () => {
+  it('adımları geçip mini kontrolde ilk doğruyla tebrik ekranı gösterir ve ok döner', async () => {
     const onDone = vi.fn();
     render(<TaskPlayer task={TEST_TASK} onDone={onDone} />);
 
@@ -39,8 +39,32 @@ describe('TaskPlayer', () => {
     expect(screen.getByTestId('task-check-stem').textContent).toContain('20 + 14');
     fireEvent.click(screen.getByTestId('task-option-1'));
 
-    expect(screen.getByTestId('task-complete')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByTestId('task-complete')).toBeTruthy();
+    });
     expect(onDone).toHaveBeenCalledWith('ok');
+  });
+
+  it('onDone kaydı tamamlanmadan task-complete ekranını göstermez', async () => {
+    let resolveSave!: () => void;
+    const onDone = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSave = resolve;
+        }),
+    );
+    render(<TaskPlayer task={TEST_TASK} onDone={onDone} />);
+
+    fireEvent.click(screen.getByTestId('task-next-step'));
+    fireEvent.click(screen.getByTestId('task-next-step'));
+    fireEvent.click(screen.getByTestId('task-option-1'));
+
+    expect(screen.queryByTestId('task-complete')).toBeNull();
+    resolveSave();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('task-complete')).toBeTruthy();
+    });
   });
 
   it('hata bildir onaylandığında öğeyi repoda işaretler ve onFlagged çağırır', async () => {

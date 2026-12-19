@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { DiagKit } from '@ilmek/shared';
 import { DiagnosisPlayer } from './DiagnosisPlayer';
 
@@ -44,7 +44,7 @@ const TEST_KIT: DiagKit = {
 };
 
 describe('DiagnosisPlayer', () => {
-  it('planNextItem sırasıyla ilerler: orta soru yanlışsa kolay soruyu sorar, doğruysa atlar', () => {
+  it('planNextItem sırasıyla ilerler: orta soru yanlışsa kolay soruyu sorar, doğruysa atlar', async () => {
     const onDone = vi.fn();
     render(<DiagnosisPlayer kit={TEST_KIT} onDone={onDone} />);
 
@@ -60,7 +60,9 @@ describe('DiagnosisPlayer', () => {
 
     // t2-m doğru seç (1) → bitmeli ve olumlu ekran görünmeli
     fireEvent.click(screen.getByTestId('diagnosis-option-1'));
-    expect(screen.getByTestId('diagnosis-complete')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByTestId('diagnosis-complete')).toBeTruthy();
+    });
     expect(screen.getByText(/Harika! Şimdi birlikte güçlendirelim/i)).toBeTruthy();
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(onDone).toHaveBeenCalledWith([
@@ -68,5 +70,26 @@ describe('DiagnosisPlayer', () => {
       { itemId: 't1-e', chosen: 1 },
       { itemId: 't2-m', chosen: 1 },
     ]);
+  });
+
+  it('onDone kaydı tamamlanmadan diagnosis-complete ekranını göstermez', async () => {
+    let resolveSave!: () => void;
+    const onDone = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSave = resolve;
+        }),
+    );
+    render(<DiagnosisPlayer kit={TEST_KIT} onDone={onDone} />);
+
+    fireEvent.click(screen.getByTestId('diagnosis-option-1')); // t1-m doğru
+    fireEvent.click(screen.getByTestId('diagnosis-option-1')); // t2-m doğru
+
+    expect(screen.queryByTestId('diagnosis-complete')).toBeNull();
+    resolveSave();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('diagnosis-complete')).toBeTruthy();
+    });
   });
 });

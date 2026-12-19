@@ -134,11 +134,7 @@ export function TasksPage() {
   if (activeTask) {
     return (
       <div className="space-y-4">
-        <TaskPlayer
-          task={activeTask}
-          onDone={(res) => void handleTaskDone(res)}
-          onFlagged={handleFlagged}
-        />
+        <TaskPlayer task={activeTask} onDone={handleTaskDone} onFlagged={handleFlagged} />
         {taskDone ? (
           <BigButton
             variant="primary"
