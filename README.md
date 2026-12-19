@@ -1,32 +1,28 @@
 # İlmek
 
-> **"Eğitimin ilmeği kaçmasın."**
+> "Eğitimin ilmeği kaçmasın."
 
-Mevsimlik tarım işçisi ailelerin çocukları yıl içinde il değiştirdiğinde yalnızca ders içeriğinden değil, eğitimin hafızasından ve öğretmen sürekliliğinden kopuyor. **İlmek**, içerik dağıtmak yerine **öğrenme sürekliliğini** taşır:
+Göçer mevsimlik tarım işçisi çocuklarının öğrenme sürekliliğini taşıyan, YZ ile kişiselleştirilmiş, çevrimdışı çalışan Türkçe PWA + Node API.
 
-- **Modül A — Öğrenme Pasaportu:** Çocuğun yetkinlik haritası ve dil rahatlığı merkezi bir sunucuda toplanmaz; ailenin cihazında (`IndexedDB`) saklanır ve internetsiz QR kod (`ILMEK1:`) ile taşınır.
-- **Modül B — Yapay Zekâ Kesinti Teşhisi ve Çevrimdışı Mikro Telafi:** 5 kısa soruyla kritik müfredat boşlukları tespit edilir; 5–10 dakikalık, ana dil (`TR / KU / AR`) ve sesli destekli çevrimdışı mikro görevler üretilir.
-- **Modül C — Öğretmen Estafet Panosu:** Göç veren ve karşılayan öğretmenler arasında **2 satırlık yapay zekâ devir özeti** (zorunlu öğretmen onaylı) ve dönüşte kazanım geri akışı sağlar.
+Başlamadan önce: [`AGENTS.md`](AGENTS.md), [`docs/00-PROJE-BAGLAMI.md`](docs/00-PROJE-BAGLAMI.md), [`docs/02-SOZLESMELER.md`](docs/02-SOZLESMELER.md), [`docs/01-GOREV-DAGILIMI.md`](docs/01-GOREV-DAGILIMI.md), kendi `docs/prompts/KISI-N.md` dosyan.
 
-## Ekip ve Klasör Sahipliği
+## Komutlar
 
-Kimse kendi klasörü dışındaki dosyalara doğrudan değişiklik yapmaz (Git çakışmasını önlemek için):
+```bash
+pnpm install
+pnpm dev        # api (:8787) + web (:5173, /api proxy)
+pnpm check      # typecheck + lint + format:check + test + build
+pnpm e2e        # Playwright (önce: pnpm exec playwright install chromium)
+```
 
-| Kişi | GitHub | Rol | Sorumlu Klasörler |
-|---|---|---|---|
-| **Sen (4. Kişi)** | `@fatmaturkmen244` | **FE-1** — Ortak Altyapı + Çocuk PWA + Entegrasyon | `frontend/src/shared/`, `frontend/src/student/`, `frontend/src/App.tsx` |
-| **1. Kişi** | `@Melikeee-hub` | **FE-2** — Öğretmen Estafet Panosu & QR | `frontend/src/teacher/` |
-| **3. Kişi** | `@nazlikaraagac` | **BE-1** — Çekirdek Stateless API & Müfredat Grafı | `backend/main.py`, `backend/app/core/`, `backend/app/routes/`, `backend/tests/` |
-| **2. Kişi** | `@duyareminezehra` | **BE-2** — Yapay Zekâ Motoru, Guardrail & Fallback | `backend/app/ai/` |
+Ortam değişkenleri için `.env.example` dosyasını `apps/api/.env` olarak kopyalayın (repoya girmez).
 
-## Başlamadan Önce Oku
+## Dizinler ve sahiplik
 
-1. **`CONTRACT.md`** — Tüm veri şemaları (`camelCase`), QR formatı, API sözleşmesi, tasarım renkleri ve etik yasaklar. **Her AI sohbetinin en başına yapıştırılır.**
-2. **`TASKS.md`** — 4 kişi için net kontrol listesi ve son 45 dk Elif test akışı.
-3. **`PROMPTS.md`** — Her kişinin kendi AI aracına kopyalayıp yapıştıracağı hazır promptlar.
-
-## Çalışma Sırası
-
-1. **0. Dakika:** `@fatmaturkmen244` (`frontend/src/shared/`) ve `@nazlikaraagac` (`backend/app/core/`) ilk iskeleti oluşturup `main` dalına pushlar.
-2. **20. Dakika:** `@Melikeee-hub` ve `@duyareminezehra` `git pull` alır; 4 kişi kendi klasöründe (tercihen kendi branch'inde: `feat/fe-student`, `feat/fe-teacher`, `feat/be-core`, `feat/be-ai`) paralel geliştirir.
-3. **Final:** Elif test senaryosu (Viranşehir → Göç Dönemi Çevrimdışı → Manisa İlk Gün → Viranşehir Dönüş) uçtan uca doğrulanır.
+| Dizin | Sahip |
+|---|---|
+| `packages/shared` (`@ilmek/shared`): zod şemaları, tipler, codec, merge, diagnosis, API sözleşmesi | K1 |
+| `apps/api/src/{server,middleware,config,main}.ts`, `routes/{health,index}.ts`, `e2e/`, `.github/`, kök yapılandırma, `docs/` | K1 |
+| `apps/api/src/ai/**`, `routes/ai/**`, `routes/curriculum/**`, `tools/eval/**` | K2 |
+| `apps/web/src/{app,store,ui,pwa}/**`, `features/{onboarding,player,settings,student}/**`, `index.html`, `vite.config.ts`, `public/` | K3 |
+| `apps/web/src/features/{teacher,qr}/**` | K4 |

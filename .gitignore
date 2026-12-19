@@ -1,28 +1,11 @@
-# Dependencies
 node_modules/
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-backend/.venv/
-backend/venv/
-.pytest_cache/
-
-# Secrets & local env
+dist/
+coverage/
 .env
-.env.local
-frontend/.env
-frontend/.env.local
-backend/.env
-
-# OS & Editors
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
+.env.*
+!.env.example
+playwright-report/
+test-results/
+.cache/
 *.log
+.DS_Store
