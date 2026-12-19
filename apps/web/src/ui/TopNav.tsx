@@ -38,6 +38,7 @@ export function TopNav({ aiMode = 'off' }: TopNavProps) {
             to="/"
             className={tabClass(isStudent)}
             aria-current={isStudent ? 'page' : undefined}
+            data-testid="nav-student"
           >
             {NAV_METIN.ogrenci}
           </Link>
@@ -45,6 +46,7 @@ export function TopNav({ aiMode = 'off' }: TopNavProps) {
             to="/ogretmen"
             className={tabClass(isTeacher)}
             aria-current={isTeacher ? 'page' : undefined}
+            data-testid="nav-teacher"
           >
             {NAV_METIN.ogretmen}
           </Link>
@@ -53,6 +55,7 @@ export function TopNav({ aiMode = 'off' }: TopNavProps) {
             className={tabClass(isSettings)}
             aria-current={isSettings ? 'page' : undefined}
             aria-label={NAV_METIN.ayarlar}
+            data-testid="nav-settings"
           >
             ⚙ {NAV_METIN.ayarlar}
           </Link>

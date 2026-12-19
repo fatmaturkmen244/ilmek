@@ -111,6 +111,7 @@ export function StudentHomePage() {
               fullWidth
               icon="▶"
               onClick={() => navigate('/ogrenci/gorevler')}
+              data-testid="home-start-task"
             >
               {GOREV_METIN.goreveBasla}
             </BigButton>
@@ -130,6 +131,7 @@ export function StudentHomePage() {
             fullWidth
             icon="🧭"
             onClick={() => navigate('/ogrenci/teshis')}
+            data-testid="home-start-diagnosis"
           >
             {ANA_EKRAN_METIN.teshisKisayol}
           </BigButton>
@@ -138,6 +140,7 @@ export function StudentHomePage() {
             fullWidth
             icon="📦"
             onClick={() => navigate('/ogrenci/gorevler')}
+            data-testid={todayTask ? undefined : 'home-start-task'}
           >
             {ANA_EKRAN_METIN.paketHazirlaKisayol}
           </BigButton>
