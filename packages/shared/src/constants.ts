@@ -1,5 +1,5 @@
 // Ortak sabitler (00 bölüm 5, 02 bölüm 1-6).
-export const QR_PREFIX = 'YS1:' as const;
+export const QR_PREFIX = 'ILM1:' as const;
 export const QR_TARGET_CHARS = 900;
 export const QR_HARD_LIMIT_CHARS = 1800;
 
@@ -37,4 +37,4 @@ export const LIMITS = {
   requestBodyBytes: 16 * 1024,
 } as const;
 
-export const CONSENT_HEADER = 'X-YS-Consent' as const;
+export const CONSENT_HEADER = 'X-Ilmek-Consent' as const;

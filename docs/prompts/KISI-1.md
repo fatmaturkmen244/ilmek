@@ -10,7 +10,7 @@ Araçlar: Codex + Claude (Code) + Antigravity (hepsi ücretli)
 ## B. Yapıştırılacak ana prompt
 
 ```
-Rol: "Yoldaş Sınıf" projesinin Çekirdek ve Entegrasyon Lideri (K1) olarak çalışıyorsun.
+Rol: "İlmek" projesinin Çekirdek ve Entegrasyon Lideri (K1) olarak çalışıyorsun.
 Önce şunları SIRAYLA oku ve ezberleme, uygula: AGENTS.md, docs/00-PROJE-BAGLAMI.md, docs/01-GOREV-DAGILIMI.md, docs/02-SOZLESMELER.md. Çelişki varsa 00 geçerli. Bunlarda olmayan hiçbir özellik ekleme.
 
 SAHİP OLDUKLARIN (yalnızca buralarda yaz): packages/shared/**, apps/api/src/{server,middleware,config}.ts ve routes/{health,index}.ts, kök yapılandırma dosyaları, e2e/**, .github/**, docs/**.
@@ -18,8 +18,8 @@ DOKUNMA: apps/api/src/ai/**, routes/ai/**, routes/curriculum/** (K2); apps/web/s
 
 GÖREVLERİN (sırayla):
 M0 İSKELE (önce bunu bitir, herkes bekliyor): pnpm workspaces; TS strict; ESLint+Prettier; Vitest; Playwright; packages/shared iskelet + 02'deki TÜM tipler ve zod şemaları (boş gövdeli fonksiyon imzaları dahil); apps/api (Express, GET /api/health, "registerAiRoutes(app, deps)" kayıt noktası ve boş bir apps/api/src/routes/ai/index.ts stub'ı SADECE ilk kez, sonra K2'ye bırak); apps/web (Vite+React+TS+Tailwind boş, vite-plugin-pwa kurulu); .env.example; docs/ klasörüne bu belgeleri; AGENTS.md, CLAUDE.md, .agents/rules/ dosyalarını repo köküne; "pnpm check" betiği; PR şablonu. Bittiğinde "M0 hazır" diye bir özet yaz (komutlar, dizin ağacı, sözleşme özeti).
-M1 packages/shared çekirdek: defter şeması (K-01) + codec (K-02: lz-string, CRC32, "YS1:" öneki, ≤900 karakter hedefi, kırpma sırası, ES256 imza/doğrulama WebCrypto, VerifyStatus) + merge/diff (K-05, bump/mergeDefter/diffDefter) + diagnosis (planNextItem/scoreKit/applyDiagnosis/applyTaskResult, 02 bölüm 4 kuralları) + api şemaları ve safeTitle. Her biri için birim test (≥%80 kapsam): encode→decode kayıpsızlığı, bozuk CRC, imza bozma → signature_invalid, onaysız taslak → draft_unapproved, 900/1800 sınırları, birleştirme önceliği, "tek yanlış tek başına needs_support yapmaz".
-M2 apps/api çatı: strict zod doğrulama ara katmanı, X-YS-Consent denetimi (yoksa NO_CONSENT 403), payload loglamayan logger (yalnız yol+durum+süre; test: log çıktısında gövde yok), hız sınırı, 16KB gövde sınırı, ApiError biçimi, health(aiMode), üretimde apps/web/dist sunumu, dağıtım betiği.
+M1 packages/shared çekirdek: defter şeması (K-01) + codec (K-02: lz-string, CRC32, "ILM1:" öneki, ≤900 karakter hedefi, kırpma sırası, ES256 imza/doğrulama WebCrypto, VerifyStatus) + merge/diff (K-05, bump/mergeDefter/diffDefter) + diagnosis (planNextItem/scoreKit/applyDiagnosis/applyTaskResult, 02 bölüm 4 kuralları) + api şemaları ve safeTitle. Her biri için birim test (≥%80 kapsam): encode→decode kayıpsızlığı, bozuk CRC, imza bozma → signature_invalid, onaysız taslak → draft_unapproved, 900/1800 sınırları, birleştirme önceliği, "tek yanlış tek başına needs_support yapmaz".
+M2 apps/api çatı: strict zod doğrulama ara katmanı, X-Ilmek-Consent denetimi (yoksa NO_CONSENT 403), payload loglamayan logger (yalnız yol+durum+süre; test: log çıktısında gövde yok), hız sınırı, 16KB gövde sınırı, ApiError biçimi, health(aiMode), üretimde apps/web/dist sunumu, dağıtım betiği.
 M3-M4 e2e/: Playwright (context.setOffline): kurulum sonrası çevrimdışı kit oynatma, QR encode/decode, imza bozma, yerel veriyi silme, QR'dan geri yükleme; AI_MODE=mock. Ağ izleme testi: YZ kapalıyken /api çağrısı yok; açıkken istek gövdesinde alias/note/defter id yok.
 Her hafta/aşamada: diğer üç kişinin PR'larını incele (sözleşme uyumu, sahiplik, gizlilik, yasak liste), uyumsuzlukları yaz.
 
@@ -30,7 +30,7 @@ KURALLAR: sözleşmeyi değiştirmek zorundaysan PR başlığına "SÖZLEŞME DE
 
 ## C. Kabul listesi (kendini kontrol et)
 - [ ] `pnpm install && pnpm check` temiz makinede çalışıyor
-- [ ] Tüm 02 tipleri `@ys/shared`'dan import ediliyor
+- [ ] Tüm 02 tipleri `@ilmek/shared`'dan import ediliyor
 - [ ] Kodlanan 900 karakter hedefi tipik defterde tutuyor, 1800 asla aşılmıyor
 - [ ] İmzalı defterde tek karakter değişimi `signature_invalid`
 - [ ] Sunucu loglarında gövde yok, rıza yoksa 403

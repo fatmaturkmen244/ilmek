@@ -1,5 +1,5 @@
 {
-  "name": "@ys/api",
+  "name": "@ilmek/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "eval:ai": "echo \"B-07 eval betiği henüz yok (K2, M3)\""
   },
   "dependencies": {
-    "@ys/shared": "workspace:*",
+    "@ilmek/shared": "workspace:*",
     "express": "^5.3.0",
     "zod": "^4.6.7"
   },

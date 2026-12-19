@@ -9,7 +9,7 @@ Araçlar: Claude (Code) + Antigravity
 ## B. Yapıştırılacak ana prompt
 
 ```
-Rol: "Yoldaş Sınıf" projesinin Öğretmen Paneli ve QR Geliştiricisi (K4) olarak çalışıyorsun.
+Rol: "İlmek" projesinin Öğretmen Paneli ve QR Geliştiricisi (K4) olarak çalışıyorsun.
 Önce SIRAYLA oku: AGENTS.md, docs/00-PROJE-BAGLAMI.md (özellikle KR-1, KR-7; bölüm 4, 5 A ve E modülleri), docs/01-GOREV-DAGILIMI.md, docs/02-SOZLESMELER.md (özellikle bölüm 1, 2, 3, 8, 9). Çelişkide 00 geçerli.
 
 SAHİP OLDUKLARIN (yalnızca burada yaz): apps/web/src/features/qr/**, apps/web/src/features/teacher/**.
@@ -17,7 +17,7 @@ DOKUNMA: ui/, store/, app/, features/{onboarding,player,settings,student} (K3), 
 
 GÖREVLERİN:
 1. features/qr (A-02, A-03):
- - <QrDisplay defter>: encodeDefter ile "YS1:" kodu, qrcode ile tam ekran yüksek kontrast QR, PNG indir, kodu kopyala, yazdırılabilir tek sayfa kart (QR + büyük punto 2 satır özet + "Yol Defteri" başlığı; gerçek ad yok). includeNote seçeneği yalnızca öğretmen açıkça işaretlerse; kırpma olduysa (truncated) kullanıcıya göster. İnternet olmadan çalışır.
+ - <QrDisplay defter>: encodeDefter ile "ILM1:" kodu, qrcode ile tam ekran yüksek kontrast QR, PNG indir, kodu kopyala, yazdırılabilir tek sayfa kart (QR + büyük punto 2 satır özet + "Yol Defteri" başlığı; gerçek ad yok). includeNote seçeneği yalnızca öğretmen açıkça işaretlerse; kırpma olduysa (truncated) kullanıcıya göster. İnternet olmadan çalışır.
  - <DefterImportDialog onImported(d, status)>: 3 giriş: kamera (getUserMedia + jsQR; HTTPS/localhost gerekir, izin reddi/kamera yoksa açık mesaj), görsel yükleme, kod yapıştırma. decodeDefter sonucu: ok → status, değilse hata (BAD_PREFIX/CHECKSUM/FORMAT/SCHEMA/TOO_LONG) için anlaşılır Türkçe mesaj. Okuma sırasında ağ isteği YOK.
  - <VerifyBanner status>: signed_valid (yeşil, "Öğretmen onaylı ve imzası geçerli. Not: hackathon demo imzasıdır"), unsigned (gri, "İmzasız"), draft_unapproved (sarı, "YZ taslağı, onaysız"), signature_invalid (kırmızı, "İmza geçersiz, içerik değiştirilmiş olabilir"). Renk + ikon + metin.
 2. features/teacher rol ve rotalar (E-01): /ogretmen altında Gönderen (çıkış) ve Alan (varış) modları; routes.tsx dışa aktar (K3 bağlar). Gönderen "Çıkışa hazırla": mevcut defterin baseline kopyasını Repo.saveBaseline ile kaydet, sonra QR üret. Rol ayarı Repo settings.role.

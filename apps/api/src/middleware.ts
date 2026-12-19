@@ -1,6 +1,6 @@
 // Ara katmanlar (K1). M0: hata biçimi ve rıza başlığı. M2'de: strict doğrulama, logger, hız sınırı.
 import type { ErrorRequestHandler, RequestHandler } from 'express';
-import { CONSENT_HEADER, type ApiError, type ApiErrorCode } from '@ys/shared';
+import { CONSENT_HEADER, type ApiError, type ApiErrorCode } from '@ilmek/shared';
 
 const STATUS: Record<ApiErrorCode, number> = {
   BAD_REQUEST: 400,
@@ -25,7 +25,7 @@ export function errorBody(code: ApiErrorCode, message: string, retryable = false
   return { error: { code, retryable, message } };
 }
 
-/** /api/ai/* ve /api/curriculum/* için: X-YS-Consent: 1 yoksa 403 NO_CONSENT. */
+/** /api/ai/* ve /api/curriculum/* için: X-Ilmek-Consent: 1 yoksa 403 NO_CONSENT. */
 export const requireConsent: RequestHandler = (req, res, next) => {
   if (req.get(CONSENT_HEADER) !== '1') {
     res.status(STATUS.NO_CONSENT).json(errorBody('NO_CONSENT', 'Rıza başlığı eksik.'));

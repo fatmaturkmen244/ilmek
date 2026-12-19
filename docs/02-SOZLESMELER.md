@@ -60,7 +60,7 @@ Kurallar: Zod şeması tek kaynaktır, tüm uzunluk/aralık sınırları şemada
 ```ts
 export type VerifyStatus = 'signed_valid' | 'unsigned' | 'draft_unapproved' | 'signature_invalid';
 export interface EncodeOptions { includeNote?: boolean; maxChars?: number /* varsayılan 900 */; }
-export interface EncodeResult { code: string /* "YS1:" ile başlar */; length: number; truncated: boolean; }
+export interface EncodeResult { code: string /* "ILM1:" ile başlar */; length: number; truncated: boolean; }
 
 export function encodeDefter(d: YolDefteriV1, opt?: EncodeOptions): EncodeResult;
 export type DecodeResult =
@@ -71,7 +71,7 @@ export function decodeDefter(code: string): Promise<DecodeResult>;   // imza do�
 export function signDefter(d: YolDefteriV1, key: CryptoKeyPair, kid: string): Promise<YolDefteriV1>;
 ```
 
-Kodlama: kısa anahtarlı dizi/obje → JSON → `lz-string` `compressToEncodedURIComponent` → `YS1:` + CRC32 (8 hex) + `.` + gövde. Sınır aşılırsa sıralı kırpma: önce `tasks.recent`, sonra `kazanılan` konular sayaca döner, sonra not, en son `devam eden`. Destek gereken konular asla kırpılmaz. İmza açık anahtarı `sig.kid` içinde değil, kodda `pk` alanında taşınır (kompakt JWK x,y); `decode` imzayı bununla doğrular. `kid` anahtar parmak izidir. İmza hesabı `sig` hariç kanonik JSON üzerindendir.
+Kodlama: kısa anahtarlı dizi/obje → JSON → `lz-string` `compressToEncodedURIComponent` → `ILM1:` + CRC32 (8 hex) + `.` + gövde. Sınır aşılırsa sıralı kırpma: önce `tasks.recent`, sonra `kazanılan` konular sayaca döner, sonra not, en son `devam eden`. Destek gereken konular asla kırpılmaz. İmza açık anahtarı `sig.kid` içinde değil, kodda `pk` alanında taşınır (kompakt JWK x,y); `decode` imzayı bununla doğrular. `kid` anahtar parmak izidir. İmza hesabı `sig` hariç kanonik JSON üzerindendir.
 
 ## 3. Birleştirme ve fark (K-05) — `packages/shared/src/merge/`
 
@@ -116,7 +116,7 @@ export interface ApiError { error: { code: ApiErrorCode; retryable: boolean; mes
 
 ## 6. HTTP API (sunucu: K1 çatı, K2 içerik) — hepsi `strict` zod, JSON, ≤16KB gövde
 
-Her `/api/ai/*` ve `/api/curriculum/*` isteği `X-YS-Consent: 1` başlığı taşır, yoksa `NO_CONSENT` (403).
+Her `/api/ai/*` ve `/api/curriculum/*` isteği `X-Ilmek-Consent: 1` başlığı taşır, yoksa `NO_CONSENT` (403).
 
 | Uç nokta | İstek | Yanıt |
 |---|---|---|

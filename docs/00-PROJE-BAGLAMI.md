@@ -1,4 +1,4 @@
-# YOLDAŞ SINIF: PROJE BAĞLAMI (v4)
+# İLMEK: PROJE BAĞLAMI (v4)
 
 Bu belge projenin TEK GEÇERLİ bağlamıdır. Eski sürümlerle, ekip içi taslaklarla veya yapay zekâ sohbetlerindeki özetlerle çelişirse bu belge geçerlidir. Teknik sözleşmeler `02-SOZLESMELER.md` içindedir (M1'den sonra kaynak `packages/shared` kodudur). Görev dağılımı `01-GOREV-DAGILIMI.md` içindedir.
 
@@ -23,9 +23,9 @@ Mevsimlik tarım işçisi ailelerin çocukları, tarım yoğunluğuna göre aile
 - UNICEF Learning Passport, Kolibri: çevrimdışı içerik ve erişim.
 - Boşluk: Taramamızda şu üçünü birlikte çözen örnek bulamadık ("yok" değil "bulamadık" de): (1) öğretmenler arası devir, (2) kesintiye ve öğrenciye özel teşhis ve telafi, (3) tarla/çadır koşuluna uygun çok kısa, çevrimdışı oynanan öğrenme.
 
-## 3. ÇÖZÜM: YOLDAŞ SINIF [EKİP KARARI]
+## 3. ÇÖZÜM: İLMEK [EKİP KARARI]
 
-Ana fikir: İçeriği değil ÖĞRENME SÜREKLİLİĞİNİ taşımak ve her çocuğa kendi durumuna göre YAPAY ZEKÂ ile kişiselleştirilmiş çalışma sunmak. Çocuğun taşıdığı kayıt: "Yol Defteri" (şema `YolDefteriV1`, QR öneki `YS1:`). Adlar çalışma adıdır, marka/alan adı/mağaza çakışması kontrol edilmedi [DOĞRULANACAK]. "Öğrenme Pasaportu" ve "Learning Passport" adlarını KULLANMA.
+Ana fikir: İçeriği değil ÖĞRENME SÜREKLİLİĞİNİ taşımak ve her çocuğa kendi durumuna göre YAPAY ZEKÂ ile kişiselleştirilmiş çalışma sunmak. Çocuğun taşıdığı kayıt: "Yol Defteri" (şema `YolDefteriV1`, QR öneki `ILM1:`). Adlar çalışma adıdır, marka/alan adı/mağaza çakışması kontrol edilmedi [DOĞRULANACAK]. "Öğrenme Pasaportu" ve "Learning Passport" adlarını KULLANMA.
 
 Konumlandırma cümlesi: "MEB çocuğun nerede olduğunu izliyor. Biz çocuğun ne öğrendiğini, internetsiz ve sistemin göremediği çocuklarda da çalışacak şekilde yeni öğretmene taşıyoruz ve her çocuğa kendi boşluklarına göre çalışma üretiyoruz."
 
@@ -60,7 +60,7 @@ Evreler: çıkış öncesi (hazırlık ve paket), yolda/göç yerinde (çevrimd�
 
 **K-01 YolDefteriV1 veri standardı (K1, P0).** Çocuğun öğrenme durumunu tek, kompakt, rumuzlu JSON'da tutar. Alanlar: rastgele ID (ad içermez), rumuz, sınıf, dersler, tercihler (format, sesli okuma, ek süre), konu girdileri (id, başlık, durum, güven, kanıt sayısı, kaynak, zaman), görev geçmişi (toplam + son 8), yolculuk tarihleri, rota kodları, devir özeti (2 satır + durum + onaylayan), not etiketleri ve isteğe bağlı kısa not, sürüm sayaçları (rev/parentRev), imza. İçermez: TC, soyad, telefon, adres, fotoğraf, ev dili, etnik/dini işaret, gerçek okul adı. Kabul: FE ve BE aynı zod şemasını paylaşır (tek kaynak `packages/shared`), sıfır alan farkı.
 
-**K-02 QR codec ve bütünlük/imza (K1, P0).** Defteri kompakt kodlayıp `YS1:` önekiyle QR'a sığacak metne çevirir ve geri çözer. Hedef ≤900 karakter, sert sınır 1800. Sınır aşılırsa eski geçmiş sayaca dönüştürülür, öncelik sırası: destek gereken konular > devam eden > kazanılan. Bütünlük: CRC32 (bozuk QR'ı yakalar). İmza: ES256 (WebCrypto), onay anında atılır. Sonuç durumu: `signed_valid | unsigned | draft_unapproved | signature_invalid` veya hata. PIN şifreleme P2. Kabul: encode → QR → decode döngüsünde şema içi veri kaybı yok, bozulmuş QR net hata verir, imzalı veri elle değiştirilirse `signature_invalid`.
+**K-02 QR codec ve bütünlük/imza (K1, P0).** Defteri kompakt kodlayıp `ILM1:` önekiyle QR'a sığacak metne çevirir ve geri çözer. Hedef ≤900 karakter, sert sınır 1800. Sınır aşılırsa eski geçmiş sayaca dönüştürülür, öncelik sırası: destek gereken konular > devam eden > kazanılan. Bütünlük: CRC32 (bozuk QR'ı yakalar). İmza: ES256 (WebCrypto), onay anında atılır. Sonuç durumu: `signed_valid | unsigned | draft_unapproved | signature_invalid` veya hata. PIN şifreleme P2. Kabul: encode → QR → decode döngüsünde şema içi veri kaybı yok, bozulmuş QR net hata verir, imzalı veri elle değiştirilirse `signature_invalid`.
 
 **K-03 Cihaz içi depolama ve PWA kabuğu (K3, P0).** IndexedDB (aktif defter, baseline kopyaları, kitler, paketler, ayarlar, anahtarlar) + Service Worker + manifest. Depolama kalıcılığı talebi (`navigator.storage.persist`). Üst barda Çevrimiçi/Çevrimdışı rozeti. Kabul: DevTools "Offline"da sayfa yenilenir, kayıtlı kit/paket açılır, sonuç kaydedilir.
 
@@ -74,7 +74,7 @@ Evreler: çıkış öncesi (hazırlık ve paket), yolda/göç yerinde (çevrimd�
 
 **A-01 Yetkinlik haritası kartı (K4, P1).** Defterin konu durumlarını ders bazında gösterir: 4 durum rozeti (Kazanıldı, Devam Ediyor, Destek Gerekli, Henüz ölçülmedi), güven göstergesi. Önce güçlü yönler, sonra desteğe ihtiyaç duyulan 1-2 konu. Kabul: Öğretmen 10 saniyede destek gereken 1-2 konuyu okur.
 
-**A-02 QR üretme ve dışa aktarma (K4, P0).** Tam ekran yüksek kontrast QR, PNG indir (yedek), kodu kopyala (`YS1:...`), yazdırılabilir tek sayfa kart (QR + büyük punto kısa özet). İnternet kapalıyken çalışır. Kabul: başka cihaz kamerasıyla ekrandan ve kâğıt çıktıdan okunur.
+**A-02 QR üretme ve dışa aktarma (K4, P0).** Tam ekran yüksek kontrast QR, PNG indir (yedek), kodu kopyala (`ILM1:...`), yazdırılabilir tek sayfa kart (QR + büyük punto kısa özet). İnternet kapalıyken çalışır. Kabul: başka cihaz kamerasıyla ekrandan ve kâğıt çıktıdan okunur.
 
 **A-03 QR okuma ve İlk Gün Kartı (K4, P0).** 3 giriş yolu: kamera, görsel yükleme, kod yapıştırma. Doğrulama durumu açıkça gösterilir (geçerli imzalı / imzasız / onaysız YZ taslağı / imza geçersiz / bozuk). İlk Gün Kartı: (1) 2 satırlık devir özeti, (2) destek gereken 1-2 konu, (3) tercihler ve iletişim ipuçları (etiketler), (4) önceki öğretmen notu (varsa). Kabul: okuma sırasında ağ isteği yok.
 
@@ -82,7 +82,7 @@ Evreler: çıkış öncesi (hazırlık ve paket), yolda/göç yerinde (çevrimd�
 
 **A-05 Kurulum ve Mod 0 (K3, P0).** Öğretmensiz başlangıç: rumuz, sınıf, ders, 3 tercih sorusu, rıza, harita, teşhis. Defter "öğretmen onayı yok" durumunda başlar. Kabul: öğretmen hesabı/onayı olmadan akış tamamlanır.
 
-**A-06 Yedekten geri yükleme (K3, P0 temel).** `YS1:` kodu, QR görseli veya kamerayla defteri yeni cihaza yükler. Çakışırsa K-05 uygulanır. Kabul: yerel veri silindikten sonra kod/QR'dan defter aynen geri gelir.
+**A-06 Yedekten geri yükleme (K3, P0 temel).** `ILM1:` kodu, QR görseli veya kamerayla defteri yeni cihaza yükler. Çakışırsa K-05 uygulanır. Kabul: yerel veri silindikten sonra kod/QR'dan defter aynen geri gelir.
 
 ### B: Teşhis ve kişisel telafi (YZ)
 
@@ -154,9 +154,9 @@ Sunucu: kişisel veri saklamaz, payload loglamaz. Yalnızca kimliksiz içerik ö
 ## 8. TEKNİK YIĞIN [EKİP KARARI]
 
 - Monorepo: pnpm workspaces, TypeScript (strict), Node 20+.
-- `packages/shared` (`@ys/shared`): zod şemaları, tipler, codec, imza, birleştirme, puanlama/teşhis mantığı, fark, API sözleşmesi. Vitest.
-- `apps/api` (`@ys/api`): Node + Express + zod. YZ sağlayıcıdan bağımsız `LlmClient` arayüzü. Adaptörler: `mock` (YALNIZCA test/geliştirme, UI'da "test modu" rozeti, sunumda kullanılmaz) ve gerçek sağlayıcı (anahtarı olan sağlayıcıya göre K2 seçer). Ortam değişkenleri `.env.example`'da.
-- `apps/web` (`@ys/web`): React 18 + Vite + TypeScript + `vite-plugin-pwa` + `idb` + React Router + Zustand + Tailwind CSS. QR üretimi `qrcode`, okuma `jsQR`.
+- `packages/shared` (`@ilmek/shared`): zod şemaları, tipler, codec, imza, birleştirme, puanlama/teşhis mantığı, fark, API sözleşmesi. Vitest.
+- `apps/api` (`@ilmek/api`): Node + Express + zod. YZ sağlayıcıdan bağımsız `LlmClient` arayüzü. Adaptörler: `mock` (YALNIZCA test/geliştirme, UI'da "test modu" rozeti, sunumda kullanılmaz) ve gerçek sağlayıcı (anahtarı olan sağlayıcıya göre K2 seçer). Ortam değişkenleri `.env.example`'da.
+- `apps/web` (`@ilmek/web`): React 18 + Vite + TypeScript + `vite-plugin-pwa` + `idb` + React Router + Zustand + Tailwind CSS. QR üretimi `qrcode`, okuma `jsQR`.
 - Testler: Vitest (birim), Playwright (uçtan uca, çevrimdışı dahil).
 - Abonelikler (Claude/Codex/Antigravity) genellikle uygulamanın kullanacağı YZ API anahtarını kapsamaz, API anahtarı ayrıdır [DOĞRULANACAK].
 

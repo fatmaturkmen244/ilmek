@@ -1,6 +1,6 @@
 // Express uygulaması (K1). Sunucu kişisel veri saklamaz, payload loglamaz (KR-5).
 import express, { type Express } from 'express';
-import { LIMITS } from '@ys/shared';
+import { LIMITS } from '@ilmek/shared';
 import type { AppConfig } from './config.js';
 import { errorHandler } from './middleware.js';
 import { buildApiRouter } from './routes/index.js';

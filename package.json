@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel --filter @ys/api --filter @ys/web dev",
+    "dev": "pnpm -r --parallel --filter @ilmek/api --filter @ilmek/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings=0",
@@ -16,7 +16,7 @@
     "test": "pnpm -r test",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build",
     "e2e": "playwright test",
-    "eval:ai": "pnpm --filter @ys/api eval:ai"
+    "eval:ai": "pnpm --filter @ilmek/api eval:ai"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

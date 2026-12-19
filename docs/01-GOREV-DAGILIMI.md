@@ -57,7 +57,7 @@ M4: Entegrasyon: K1 e2e + gerçek LLM ile uçtan uca, hata ayıklama; K4 E-06; K
 M5: Prova, sunum kontrol listesi, bilinen kısıtlar sayfası
 ```
 
-M1 çıkış koşulu: `pnpm check` yeşil, `@ys/shared` yayımlanmış tipler ve `Repo` arayüzü. Başkasına bağımlı olunan iş bitmediyse mock/stub ile ilerle, sözleşmeye uy.
+M1 çıkış koşulu: `pnpm check` yeşil, `@ilmek/shared` yayımlanmış tipler ve `Repo` arayüzü. Başkasına bağımlı olunan iş bitmediyse mock/stub ile ilerle, sözleşmeye uy.
 
 ## 4. Git ve çalışma kuralları
 

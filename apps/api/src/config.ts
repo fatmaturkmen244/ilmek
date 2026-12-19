@@ -6,7 +6,7 @@ import {
   SubjectSchema,
   type AiMode,
   type Subject,
-} from '@ys/shared';
+} from '@ilmek/shared';
 
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(8787),

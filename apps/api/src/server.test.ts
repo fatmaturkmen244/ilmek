@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { HealthResponseSchema } from '@ys/shared';
+import { HealthResponseSchema } from '@ilmek/shared';
 import { loadConfig } from './config.js';
 import { createApp } from './server.js';
 
@@ -22,7 +22,7 @@ describe('api iskeleti', () => {
   it('16KB üstü gövde reddedilir', async () => {
     const res = await request(app)
       .post('/api/ai/task-pack')
-      .set('X-YS-Consent', '1')
+      .set('X-Ilmek-Consent', '1')
       .set('Content-Type', 'application/json')
       .send(JSON.stringify({ x: 'a'.repeat(20_000) }));
     expect(res.status).toBe(400);

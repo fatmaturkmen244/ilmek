@@ -9,7 +9,7 @@ export interface EncodeOptions {
   maxChars?: number;
 }
 export interface EncodeResult {
-  /** "YS1:" ile başlar. */
+  /** "ILM1:" ile başlar. */
   code: string;
   length: number;
   truncated: boolean;

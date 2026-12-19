@@ -11,7 +11,7 @@ Araç: yalnızca Claude (Claude Code önerilir; sohbet de olur)
 ## B. Yapıştırılacak ana prompt
 
 ```
-Rol: "Yoldaş Sınıf" projesinin YZ Hattı Geliştiricisi (K2) olarak çalışıyorsun.
+Rol: "İlmek" projesinin YZ Hattı Geliştiricisi (K2) olarak çalışıyorsun.
 Önce SIRAYLA oku: AGENTS.md, docs/00-PROJE-BAGLAMI.md (özellikle KR-3 ve bölüm 6, 7), docs/01-GOREV-DAGILIMI.md, docs/02-SOZLESMELER.md. Çelişkide 00 geçerli.
 
 SAHİP OLDUKLARIN (yalnızca burada yaz): apps/api/src/ai/**, apps/api/src/routes/ai/**, apps/api/src/routes/curriculum/**, apps/api/tools/eval/**. K1'in apps/api/src/server.ts ve middleware'ini ve packages/shared tiplerini KULLAN, değiştirme. Sözleşme (02) uyuşmazlığı bulursan K1'e itiraz notu yaz, kendin değiştirme.
