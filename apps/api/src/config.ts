@@ -1,4 +1,5 @@
 // Sunucu yapılandırması (02 bölüm 6). Değerler ortam değişkenlerinden okunur, .env repoya girmez.
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import {
   AiModeSchema,
@@ -18,7 +19,16 @@ const EnvSchema = z.object({
   ENABLED_SUBJECTS: z.string().default(DEFAULT_ENABLED_SUBJECTS.join(',')),
   CACHE_DIR: z.string().default('./.cache'),
   RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(30),
+  NODE_ENV: z.string().default('development'),
+  /** Yalnızca geliştirmede CORS izinli kaynak. Üretimde CORS kapalıdır (aynı köken). */
+  CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  /** Üretimde sunulacak web derlemesi. */
+  WEB_DIST: z.string().optional(),
+  /** Ters vekil arkasında hız sınırı için gerçek IP: 1 = bir vekil güvenilir. */
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
+
+const DEFAULT_WEB_DIST = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 export interface AppConfig {
   port: number;
@@ -28,6 +38,10 @@ export interface AppConfig {
   cacheDir: string;
   rateLimitPerMin: number;
   version: string;
+  production: boolean;
+  corsOrigin: string;
+  webDist: string;
+  trustProxy: number;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -53,5 +67,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     cacheDir: e.CACHE_DIR,
     rateLimitPerMin: e.RATE_LIMIT_PER_MIN,
     version: '0.0.0',
+    production: e.NODE_ENV === 'production',
+    corsOrigin: e.CORS_ORIGIN,
+    webDist: e.WEB_DIST ?? DEFAULT_WEB_DIST,
+    trustProxy: e.TRUST_PROXY,
   };
 }
