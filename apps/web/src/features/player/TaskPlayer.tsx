@@ -74,12 +74,19 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
     );
   }
 
+  const taskPassage = [
+    ...new Set(task.steps.map((s) => s.passage?.trim()).filter((p): p is string => Boolean(p))),
+  ].join('\n\n');
+
   const spokenText = currentStep
     ? [currentStep.passage ?? '', currentStep.text].filter(Boolean).join('. ')
     : [
+        taskPassage,
         task.check.stem,
         ...task.check.options.map((opt, idx) => `${idx + 1}. seçenek: ${opt}`),
-      ].join('. ');
+      ]
+        .filter(Boolean)
+        .join('. ');
 
   return (
     <section
@@ -165,6 +172,20 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
           <span className="inline-block rounded-full border border-emerald-800 bg-emerald-50 px-3 py-0.5 text-xs font-extrabold text-emerald-900">
             {GOREV_METIN.miniKontrolBaslik}
           </span>
+          {taskPassage ? (
+            <div
+              className={[
+                'rounded-2xl border-2 p-4 text-base leading-relaxed text-slate-900 transition-colors',
+                speech.highlighted ? 'border-blue-700 bg-blue-50' : 'border-slate-200 bg-slate-50',
+              ].join(' ')}
+              data-testid="task-check-passage"
+            >
+              <p className="mb-1 text-xs font-extrabold uppercase tracking-wide text-slate-600">
+                Kısa Metin
+              </p>
+              <p className="whitespace-pre-line">{taskPassage}</p>
+            </div>
+          ) : null}
           <h3
             className={[
               'rounded-2xl p-2 text-xl font-extrabold text-slate-950',
