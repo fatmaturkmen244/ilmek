@@ -1,0 +1,224 @@
+// B-04: TaskPlayer — çevrimdışı adım adım görev + mini kontrol + tebrik + hata bildir.
+import { useState } from 'react';
+import type { MicroTask, TaskResult } from '@ilmek/shared';
+import { GOREV_METIN, SES_METIN } from '../../app/metin';
+import { useSpeech } from '../../pwa/tts';
+import { useRepo } from '../../store';
+import { BigButton, ConfirmDialog, ProgressDots } from '../../ui';
+
+export interface TaskPlayerProps {
+  task: MicroTask;
+  onDone: (result: TaskResult) => void;
+  onFlagged?: (taskId: string) => void;
+}
+
+export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
+  const repo = useRepo();
+  const speech = useSpeech();
+
+  const totalSteps = task.steps.length + 1; // adımlar + mini kontrol
+  const [stepIdx, setStepIdx] = useState(0);
+  const [attempts, setAttempts] = useState(0);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [finished, setFinished] = useState(false);
+  const [flagDialogOpen, setFlagDialogOpen] = useState(false);
+
+  const isCheckStep = stepIdx >= task.steps.length;
+  const currentStep = !isCheckStep ? task.steps[stepIdx] : null;
+
+  const handleChooseOption = (idx: 0 | 1 | 2) => {
+    speech.stop();
+    setSelectedIdx(idx);
+    const nextAttempts = attempts + 1;
+    setAttempts(nextAttempts);
+
+    if (idx === task.check.correctIndex) {
+      const result: TaskResult = nextAttempts === 1 ? 'ok' : 'partial';
+      setFeedback(task.check.explainShort);
+      setFinished(true);
+      onDone(result);
+    } else if (nextAttempts >= 2) {
+      setFeedback(`${GOREV_METIN.tekrarDeneNot} ${task.check.explainShort}`);
+      setFinished(true);
+      onDone('retry');
+    } else {
+      setFeedback(GOREV_METIN.tekrarDeneNot);
+    }
+  };
+
+  const handleConfirmFlag = async () => {
+    setFlagDialogOpen(false);
+    speech.stop();
+    await repo.flagItem(task.taskId);
+    onFlagged?.(task.taskId);
+  };
+
+  if (finished) {
+    return (
+      <section
+        className="space-y-4 rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center"
+        data-testid="task-complete"
+      >
+        <p aria-hidden="true" className="text-4xl">
+          🎉
+        </p>
+        <h2 className="text-2xl font-extrabold text-emerald-950">{GOREV_METIN.tebrikBaslik}</h2>
+        <p className="text-base font-semibold text-emerald-900">{GOREV_METIN.tebrikAciklama}</p>
+        {feedback ? (
+          <p className="rounded-2xl border border-emerald-700 bg-white p-3.5 text-sm font-semibold text-slate-900">
+            {feedback}
+          </p>
+        ) : null}
+      </section>
+    );
+  }
+
+  const spokenText = currentStep
+    ? [currentStep.passage ?? '', currentStep.text].filter(Boolean).join('. ')
+    : [
+        task.check.stem,
+        ...task.check.options.map((opt, idx) => `${idx + 1}. seçenek: ${opt}`),
+      ].join('. ');
+
+  return (
+    <section
+      className="space-y-4 rounded-3xl border-2 border-slate-300 bg-white p-5"
+      data-testid="task-player"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wide text-blue-800">
+            {task.minutes} {GOREV_METIN.dakika}
+          </p>
+          <h2 className="text-lg font-extrabold text-slate-950">{task.title}</h2>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => (speech.speaking ? speech.stop() : speech.speak(spokenText))}
+          className="min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer"
+          data-testid="task-listen"
+        >
+          {speech.speaking ? `⏹ ${SES_METIN.durdur}` : `🔊 ${SES_METIN.dinle}`}
+        </button>
+      </div>
+
+      <ProgressDots total={totalSteps} current={stepIdx} label="Görev adımları" />
+
+      {speech.showFallbackNotice ? (
+        <p className="rounded-xl bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-950">
+          {SES_METIN.destekYokUyari}
+        </p>
+      ) : null}
+
+      {currentStep ? (
+        <div className="space-y-3">
+          <span className="inline-block rounded-full border border-blue-800 bg-blue-50 px-3 py-0.5 text-xs font-extrabold text-blue-900">
+            {GOREV_METIN.adimEtiketi[currentStep.kind]}
+          </span>
+          {currentStep.passage ? (
+            <p className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-base leading-relaxed text-slate-900">
+              {currentStep.passage}
+            </p>
+          ) : null}
+          <p
+            className={[
+              'rounded-2xl p-3 text-lg font-semibold leading-relaxed text-slate-950 transition-colors',
+              speech.highlighted ? 'bg-blue-50' : '',
+            ].join(' ')}
+            data-testid="task-step-text"
+          >
+            {currentStep.text}
+          </p>
+
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+            {stepIdx > 0 ? (
+              <BigButton
+                variant="secondary"
+                fullWidth
+                onClick={() => {
+                  speech.stop();
+                  setStepIdx((i) => i - 1);
+                }}
+              >
+                {GOREV_METIN.oncekiAdim}
+              </BigButton>
+            ) : null}
+            <BigButton
+              variant="primary"
+              fullWidth
+              onClick={() => {
+                speech.stop();
+                setStepIdx((i) => i + 1);
+              }}
+              data-testid="task-next-step"
+            >
+              {stepIdx === task.steps.length - 1
+                ? GOREV_METIN.kontroleGec
+                : GOREV_METIN.sonrakiAdim}
+            </BigButton>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <span className="inline-block rounded-full border border-emerald-800 bg-emerald-50 px-3 py-0.5 text-xs font-extrabold text-emerald-900">
+            {GOREV_METIN.miniKontrolBaslik}
+          </span>
+          <h3
+            className={[
+              'rounded-2xl p-2 text-xl font-extrabold text-slate-950',
+              speech.highlighted ? 'bg-blue-50' : '',
+            ].join(' ')}
+            data-testid="task-check-stem"
+          >
+            {task.check.stem}
+          </h3>
+          {feedback ? (
+            <p
+              role="status"
+              className="rounded-2xl border border-amber-700 bg-amber-50 p-3 text-sm font-bold text-amber-950"
+            >
+              {feedback}
+            </p>
+          ) : null}
+          <div className="space-y-3 pt-1">
+            {task.check.options.map((opt, idx) => (
+              <BigButton
+                key={`${task.taskId}-opt-${idx}`}
+                variant={selectedIdx === idx ? 'primary' : 'secondary'}
+                fullWidth
+                icon={['A', 'B', 'C'][idx]}
+                onClick={() => handleChooseOption(idx as 0 | 1 | 2)}
+                data-testid={`task-option-${idx}`}
+              >
+                {opt}
+              </BigButton>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="flex justify-end border-t border-slate-200 pt-3">
+        <button
+          type="button"
+          onClick={() => setFlagDialogOpen(true)}
+          className="min-h-[44px] rounded-xl px-3 text-xs font-bold text-slate-600 underline hover:text-slate-900 cursor-pointer"
+          data-testid="task-flag-button"
+        >
+          ⚑ {GOREV_METIN.hataBildir}
+        </button>
+      </div>
+
+      <ConfirmDialog
+        open={flagDialogOpen}
+        title={GOREV_METIN.hataBildirOnayBaslik}
+        description={GOREV_METIN.hataBildirOnayAciklama}
+        confirmLabel={GOREV_METIN.hataBildir}
+        danger
+        onConfirm={() => void handleConfirmFlag()}
+        onCancel={() => setFlagDialogOpen(false)}
+      />
+    </section>
+  );
+}

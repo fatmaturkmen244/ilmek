@@ -1,8 +1,37 @@
-// K3'e ait boş kabuk (M0). KR-1: uygulama boş açılır, hazır öğrenci/içerik yoktur.
+import { useEffect } from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { requestPersistentStorage } from '../pwa/storage';
+import { AppRoutes } from '../routes';
+import { useAiClient, useEffectiveAiMode, useSettings } from '../store';
+import { AppShell } from '../ui';
+
+export function AppContent() {
+  const { settings, hydrated } = useSettings();
+  const aiMode = useEffectiveAiMode();
+  const { checkHealth } = useAiClient();
+
+  useEffect(() => {
+    void requestPersistentStorage();
+  }, []);
+
+  // KR-5: Rıza ve YZ açık değilse /api/health dahil HİÇBİR /api çağrısı yapılmaz.
+  useEffect(() => {
+    if (hydrated && settings.consent && settings.aiEnabled) {
+      void checkHealth();
+    }
+  }, [hydrated, settings.consent, settings.aiEnabled, checkHealth]);
+
+  return (
+    <AppShell aiMode={aiMode}>
+      <AppRoutes />
+    </AppShell>
+  );
+}
+
 export function App() {
   return (
-    <main className="min-h-screen bg-white p-6 text-slate-900">
-      <h1 className="text-3xl font-bold">İlmek</h1>
-    </main>
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   );
 }
