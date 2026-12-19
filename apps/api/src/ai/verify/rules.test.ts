@@ -124,6 +124,14 @@ describe('meşru sorular haksız yere elenmez', () => {
       true,
     ],
     [
+      'sonucu da yazılmış calc',
+      'Sepette 9 elma ve 6 elma var. Kaç elma eder?',
+      ['15', '14', '16'],
+      'Toplam 15 eder.',
+      '9 + 6 = 15',
+      true,
+    ],
+    [
       'yuvarlama',
       '47 sayısı en yakın onluğa yuvarlanırsa kaç olur?',
       ['50', '40', '45'],

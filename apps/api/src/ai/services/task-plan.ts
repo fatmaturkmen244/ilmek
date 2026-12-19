@@ -34,6 +34,13 @@ export function planTasks(req: TaskPackRequest): TaskSlot[] {
 
   const picks = new Map(sorted.map((t) => [t.id, 0]));
   let left: number = target;
+  // Destek gereken konular paylarının tamamını baştan alır: hem kişiselleştirmenin özü budur,
+  // hem de görevlerden biri doğrulamadan geçemezse konu paketten büsbütün düşmez.
+  for (const t of sorted.filter((x) => x.state === 'needs_support')) {
+    const n = Math.min(left, BASE.needs_support.share);
+    picks.set(t.id, n);
+    left -= n;
+  }
   // Önce her konunun payı, öncelik sırasıyla; yer kalırsa baştan dağıtılır (az konulu defterler).
   // Pekişmiş konular yalnızca başka konu yoksa birden çok görev alır.
   const refill = sorted.some((t) => t.state !== 'mastered')

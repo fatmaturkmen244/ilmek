@@ -1,5 +1,6 @@
 import type { ItemVerification, Subject } from '@ilmek/shared';
 import { z } from 'zod';
+import { findWrongDrawing } from './drawing.js';
 import { evaluate, findWrongEquation, parseQuantity, sameValue } from './math.js';
 import { isReadable, sentenceCount } from './readability.js';
 import { findUnsafe } from './safety-rules.js';
@@ -14,6 +15,9 @@ export type RejectReason =
   | 'safety_rule'
   | 'readability'
   | 'format'
+  | 'wrong_drawing'
+  | 'unsolved_example'
+  | 'answer_shown'
   | 'duplicate'
   | 'solver'
   | 'solver_ambiguous'
@@ -74,12 +78,14 @@ export function checkQuestion(
     const factual = !QUANTITY.test([q.stem, ...ctx.passages].join(' '));
     if (a && b && c && !factual) {
       // Seçenekler ve soru sayısalsa hesap zorunludur: "calc yazmadım" diyerek denetimden kaçılamaz.
-      const expected = q.calc ? evaluate(q.calc) : null;
-      if (!expected || !/[-+*/^(]/.test(q.calc!.replace(/^-/, ''))) return fail('recompute');
+      // Model bazen "9 + 6 = 15" yazar; hesap yalnızca sol taraftan yapılır, yazdığı sonuca güvenilmez.
+      const calc = q.calc?.split('=')[0]!.trim() ?? '';
+      const expected = calc ? evaluate(calc) : null;
+      if (!expected || !/[-+*/^(]/.test(calc.replace(/^-/, ''))) return fail('recompute');
       const stemNumbers = [...q.stem.concat(' ', ...ctx.passages).matchAll(/\d+/g)].map(
         (m) => m[0],
       );
-      const used = [...q.calc!.matchAll(/\d+/g)].map((m) => m[0]);
+      const used = [...calc.matchAll(/\d+/g)].map((m) => m[0]);
       if (stemNumbers.length > 0 && !used.some((n) => stemNumbers.includes(n)))
         return fail('recompute');
       const matches = parsed.map((p) => sameValue(p!.value, expected));
@@ -90,6 +96,7 @@ export function checkQuestion(
     }
     // Sayı olmayan seçenekte (ör. "VII") calc yok sayılır: denetlenmiş gibi işaretlenmez, çözücüye kalır.
     if (findWrongEquation(q.explainShort)) return fail('equation');
+    if (findWrongDrawing(`${q.stem}\n${q.explainShort}`)) return fail('wrong_drawing');
   } else if (ctx.passages.length === 0) {
     return fail('passage');
   }

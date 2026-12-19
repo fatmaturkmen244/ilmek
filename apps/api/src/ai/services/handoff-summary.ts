@@ -8,6 +8,9 @@ import { review } from '../verify/reviewers.js';
 import { findUnsafe } from '../verify/safety-rules.js';
 import { type ServiceDeps, assertCleanTitles, assertSubjects } from './deps.js';
 
+/** "etiket: yok; aşama: ..." gibi veri dökümü öğretmene yazılmış cümle değildir. */
+const FIELD_LABEL = /(?<!\p{L})(?:etiket(?:ler)?|aşama|evre|format|tercih|phase|tags?)\s*:/u;
+
 const rawLines = z.object({ lines: z.array(z.string()) });
 
 /** Türkçe ekler yüzünden başlık aynen aranmaz; anlamlı sözcüklerin kökü yeterlidir. */
@@ -50,6 +53,7 @@ export async function getHandoffSummary(
       )
     )
       continue;
+    if (FIELD_LABEL.test(`${first}\n${second}`.toLocaleLowerCase('tr-TR'))) continue;
     if (req.support[0] && !mentions(first, req.support[0])) continue;
     const flagged = await review(deps.llm.verifier, [
       { ref: 'summary', text: `${first}\n${second}` },

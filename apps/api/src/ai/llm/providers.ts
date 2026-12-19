@@ -25,6 +25,17 @@ interface ProviderSpec {
 const count = z.number().catch(0);
 
 const GROQ_MAX_TOKENS = 5_500;
+/** Ücretsiz katman dakikada 8.000 token; tek istek bunu aşarsa 413 ile tümden reddedilir. */
+const GROQ_REQUEST_BUDGET = 7_600;
+
+function groqMaxTokens(call: ProviderCall): number {
+  const promptTokens = Math.ceil((call.system.length + call.user.length) / 2.7); // Türkçe için temkinli tahmin
+  return Math.min(
+    call.maxTokens,
+    GROQ_MAX_TOKENS,
+    Math.max(2_500, GROQ_REQUEST_BUDGET - promptTokens),
+  );
+}
 
 const parseChatCompletion: ProviderSpec['parse'] = (json) => {
   const r = z
@@ -110,19 +121,21 @@ export const PROVIDER_SPECS: Record<Provider, ProviderSpec> = {
   groq: {
     maxRetries: 4,
     retryBadRequest: true,
-    request: ({ apiKey, model, system, user, temperature, maxTokens }) => ({
+    request: (call) => ({
       url: 'https://api.groq.com/openai/v1/chat/completions',
-      headers: { authorization: `Bearer ${apiKey}` },
+      headers: { authorization: `Bearer ${call.apiKey}` },
       body: {
-        model,
+        model: call.model,
         messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: user },
+          { role: 'system', content: call.system },
+          { role: 'user', content: call.user },
         ],
         response_format: { type: 'json_object' },
-        temperature,
-        max_completion_tokens: Math.min(maxTokens, GROQ_MAX_TOKENS),
-        ...(model.includes('gpt-oss') ? { reasoning_effort: 'low', include_reasoning: false } : {}),
+        temperature: call.temperature,
+        max_completion_tokens: groqMaxTokens(call),
+        ...(call.model.includes('gpt-oss')
+          ? { reasoning_effort: 'medium', include_reasoning: false }
+          : {}),
       },
     }),
     parse: parseChatCompletion,

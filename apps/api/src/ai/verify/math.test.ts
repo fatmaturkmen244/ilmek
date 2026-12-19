@@ -68,6 +68,7 @@ describe('findWrongEquation', () => {
     '3,5 + 1,5 = 6',
     '6 × 7 = 41',
     '2 + 3 = 5 = 6',
+    '2 × 3 = 7 elma',
     '3 x 4 = 13',
   ])('yakalar: %s', (t) => expect(findWrongEquation(t)).not.toBeNull());
   it.each([
@@ -79,6 +80,8 @@ describe('findWrongEquation', () => {
     '2 + 3 = a + 1',
     '2 + □ = 5',
     '7 ÷ 2 = 3 kalan 1',
+    '34 = 3 onluk + 4 birlik',
+    '12 = 1 düzine',
     '1 m = 100 cm',
     '%20 = 1/5',
     '3/4 = 6/8',
