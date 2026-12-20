@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { verifyDefter } from '@ilmek/shared';
 import { createRepo, useAppStore, type Repo } from '../../store';
 import { fixtureDefter } from '../qr/testFixture';
+import { unlockTeacher } from './unlock';
 import { EditPage } from './EditPage';
 
 afterEach(() => {
@@ -24,6 +25,7 @@ async function boot(ai: boolean, defterOver = {}) {
     }),
   );
   await repo.saveSettings({ consent: ai, aiEnabled: ai, role: 'sender' });
+  unlockTeacher();
   useAppStore.getState().setRepo(repo);
   await useAppStore.getState().hydrate();
   render(

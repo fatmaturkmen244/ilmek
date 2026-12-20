@@ -92,10 +92,30 @@ export async function exportCode(page: Page): Promise<string> {
   return code;
 }
 
+export const E2E_PIN = '2468';
+
+/**
+ * Öğretmen cihazına geçer (PIN kapısı): ilk seferde PIN belirler, sonra PIN girer; rolü seçer.
+ * Kilit açık durumu sekme oturumunda (sessionStorage) kalır, sayfa yenilemesinden etkilenmez.
+ */
+export async function enterTeacherMode(page: Page, role: 'sender' | 'receiver'): Promise<void> {
+  await page.goto('/ogretmen');
+  const gate = page.getByTestId('teacher-gate');
+  const roleButton = page.getByTestId(`teacher-role-${role}`);
+  // Sayfa önce "Yükleniyor…" gösterebilir: kapı ya da panel görünene kadar bekle (yarış önlenir).
+  await expect(gate.or(roleButton)).toBeVisible();
+  if (await gate.isVisible()) {
+    await page.getByTestId('teacher-pin-input').fill(E2E_PIN);
+    const confirm = page.getByTestId('teacher-pin-confirm');
+    if (await confirm.isVisible()) await confirm.fill(E2E_PIN);
+    await page.getByTestId('teacher-pin-submit').click();
+  }
+  await roleButton.click();
+}
+
 /** Alan öğretmen olarak kodu yapıştırıp okur. */
 export async function receive(page: Page, code: string): Promise<void> {
-  await page.goto('/ogretmen');
-  await page.getByTestId('teacher-role-receiver').click();
+  await enterTeacherMode(page, 'receiver');
   await page.goto('/ogretmen/alan');
   await page.getByTestId('qr-import-tab-paste').click();
   await page.getByTestId('qr-import-paste').fill(code);

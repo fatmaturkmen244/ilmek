@@ -1,6 +1,7 @@
 import { BigButton } from '../../ui';
 import { useSettings } from '../../store';
 import { TLink } from './TLink';
+import { lockTeacher } from './unlock';
 
 /** E-01: rol seçici. Aktif rol ve ilgili eylem bağlantıları net görünür. Rol Settings.role'de saklanır. */
 export function TeacherHome() {
@@ -48,7 +49,16 @@ export function TeacherHome() {
           <TLink to="/ogretmen/alan">Defteri oku</TLink>
         </section>
       )}
-      {role === 'student' && <p className="text-lg text-slate-700">Başlamak için bir rol seçin.</p>}
+      <BigButton
+        data-testid="teacher-back-to-student"
+        variant="secondary"
+        onClick={() => {
+          lockTeacher();
+          void save({ ...settings, role: 'student' });
+        }}
+      >
+        Öğrenci cihazına dön
+      </BigButton>
     </main>
   );
 }
