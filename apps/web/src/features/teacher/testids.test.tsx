@@ -5,6 +5,7 @@ import { createRepo, useAppStore } from '../../store';
 import { DefterImportDialog, QrDisplay, VerifyBanner } from '../qr';
 import { fixtureDefter, signedDefter } from '../qr/testFixture';
 import { DiffBand } from './DiffBand';
+import { unlockTeacher } from './unlock';
 import { EditPage } from './EditPage';
 import { FirstDayCard } from './FirstDayCard';
 import { SenderPage } from './SenderPage';
@@ -17,6 +18,7 @@ async function boot(role: 'sender' | 'receiver' | 'student' = 'sender') {
   const repo = createRepo(`ids-${Math.random()}`);
   await repo.saveActive(fixtureDefter());
   await repo.saveSettings({ consent: false, aiEnabled: false, role });
+  unlockTeacher();
   useAppStore.getState().setRepo(repo);
   await useAppStore.getState().hydrate();
 }

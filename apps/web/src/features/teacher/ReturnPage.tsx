@@ -21,6 +21,7 @@ import { DiffBand } from './DiffBand';
 import { SUBJECT_TEXT } from './labels';
 import { daysAway, packTopics, pickReturnTopics } from './returnFlow';
 import { TLink } from './TLink';
+import { useTeacherAccess } from './unlock';
 
 type Step = 'start' | 'diag' | 'bridge';
 
@@ -29,6 +30,7 @@ type Step = 'start' | 'diag' | 'bridge';
  * → güncel devir özeti ve QR. Teşhis ve paket üretimi çevrimiçi ve YZ izni ister; yoksa dürüst mesaj.
  */
 export function ReturnPage() {
+  const { canSign } = useTeacherAccess();
   const repo = useRepo();
   const { defter, hydrated, update } = useDefter();
   const { settings } = useSettings();
@@ -272,7 +274,13 @@ export function ReturnPage() {
         <p className="text-lg">
           Bittiğinde güncel devir özetini hazırlayıp köydeki öğretmene QR ile verin.
         </p>
-        <TLink to="/ogretmen/duzenle">Devir özetini hazırla ve onayla</TLink>
+        {canSign ? (
+          <TLink to="/ogretmen/duzenle">Devir özetini hazırla ve onayla</TLink>
+        ) : (
+          <p className="text-lg text-slate-700">
+            Devir özetini ve onayı öğretmen kendi cihazında yapar.
+          </p>
+        )}
       </section>
     </main>
   );

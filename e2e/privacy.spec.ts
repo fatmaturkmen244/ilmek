@@ -1,7 +1,15 @@
 // X-01 / K-06: YZ açıkken giden isteklerde rumuz, not, defter id, rota yok; YZ kapalıyken /api yok.
 import { test, expect } from '@playwright/test';
 import { decodeDefter } from '../packages/shared/src/index';
-import { ALIAS, exportCode, finishDiagnosis, generateKit, onboard, trackApi } from './helpers';
+import {
+  ALIAS,
+  enterTeacherMode,
+  exportCode,
+  finishDiagnosis,
+  generateKit,
+  onboard,
+  trackApi,
+} from './helpers';
 
 const NOTE = 'NotIsaretiE2E';
 
@@ -15,8 +23,7 @@ test('YZ istek gövdelerinde rumuz, not ve defter id yok', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Başla' }).first()).toBeVisible();
 
   // Öğretmen not yazar ve devir özeti ister
-  await page.goto('/ogretmen');
-  await page.getByTestId('teacher-role-sender').click();
+  await enterTeacherMode(page, 'sender');
   await page.goto('/ogretmen/duzenle');
   await page.getByLabel('Öğretmen notu').fill(NOTE);
   await page.getByRole('button', { name: /notu kaydet/i }).click();

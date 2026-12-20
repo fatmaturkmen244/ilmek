@@ -58,7 +58,7 @@ describe('App kabuğu ve K4 entegrasyonu', () => {
     });
   });
 
-  it('/ogretmen rotasında K4 öğretmen panelini açar ve rıza yokken ağ isteği atmaz', async () => {
+  it('/ogretmen rotasında öğrenci cihazına öğretmen kapısını gösterir ve rıza yokken ağ isteği atmaz', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     render(
       <MemoryRouter initialEntries={['/ogretmen']}>
@@ -67,9 +67,9 @@ describe('App kabuğu ve K4 entegrasyonu', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Gönderen/i })).toBeTruthy();
-      expect(screen.getByRole('button', { name: /Alan/i })).toBeTruthy();
+      expect(screen.getByTestId('teacher-gate')).toBeTruthy();
     });
+    expect(screen.queryByRole('button', { name: /Gönderen/i })).toBeNull();
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
   });

@@ -3,11 +3,10 @@
 // ve "onaydan sonra ilerleme" notu görünür.
 import { test, expect, type Page } from '@playwright/test';
 import { decodeDefter, encodeDefter } from '../packages/shared/src/index';
-import { exportCode, finishTask, onboard, receive } from './helpers';
+import { enterTeacherMode, exportCode, finishTask, onboard, receive } from './helpers';
 
 async function approveAndSign(page: Page): Promise<string> {
-  await page.goto('/ogretmen');
-  await page.getByTestId('teacher-role-sender').click();
+  await enterTeacherMode(page, 'sender');
   await page.goto('/ogretmen/duzenle');
   await page.getByTestId('handoff-generate').click();
   await expect(page.getByTestId('handoff-status')).toHaveAttribute('data-status', 'draft');

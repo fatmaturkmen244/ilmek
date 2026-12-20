@@ -13,6 +13,7 @@ import { BigButton, ConfirmDialog } from '../../ui';
 import { AiClientError, useAiClient, useDefter, useRepo, useSettings } from '../../store';
 import { QrDisplay, VerifyBanner } from '../qr';
 import { CompetencyMap } from './CompetencyMap';
+import { useTeacherAccess } from './unlock';
 import {
   approveAndSign,
   lineProblem,
@@ -34,6 +35,7 @@ export function EditPage() {
   const { defter, hydrated, update } = useDefter();
   const repo = useRepo();
   const { settings } = useSettings();
+  const { canSign } = useTeacherAccess();
   const ai = useAiClient();
 
   const [lines, setLines] = useState<[string, string]>(['', '']);
@@ -114,6 +116,11 @@ export function EditPage() {
   };
 
   const approve = async () => {
+    // Savunma katmanı: imza yalnızca açık öğretmen cihazında; öğrenci cihazında anahtar hiç üretilmez.
+    if (!canSign) {
+      setMsg('Onay için öğretmen cihazında kilidi açın.');
+      return;
+    }
     setBusy(true);
     try {
       const key = await repo.getSigningKey();
