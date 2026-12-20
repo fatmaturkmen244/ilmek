@@ -9,15 +9,15 @@ export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { Toast, type ToastProps, type ToastTone } from './Toast';
 export { PrivacyNote, type PrivacyNoteProps } from './PrivacyNote';
 export { CelebrationBurst, type CelebrationBurstProps } from './CelebrationBurst';
-export { FormatPrefIcon, IlmekStitchBadge, WelcomePathIllustration } from './IlmekIllustrations';
-export {
-  BalloonCelebration,
-  BALLOON_COUNT,
-  type BalloonCelebrationProps,
-} from './BalloonCelebration';
-export { SoundWave } from './SoundWave';
-export { IlmekMascot, WelcomeSkyBackdrop } from './IlmekMascot';
-export { usePrefersReducedMotion } from './usePrefersReducedMotion';
+export { BalloonCelebration } from './BalloonCelebration';
 export { VoiceWave } from './VoiceWave';
+export {
+  FormatPrefIcon,
+  HomeSkyDecor,
+  IlmekMascot,
+  IlmekStitchBadge,
+  WelcomePathIllustration,
+} from './IlmekIllustrations';
 export { MOTION, ILMEK_YOLU_SCROLL } from './motionConfig';
 export { useScrollProgress, computeScrollProgress, stageForProgress } from './useScrollProgress';
+export { usePrefersReducedMotion } from './usePrefersReducedMotion';
