@@ -19,3 +19,5 @@ export { SoundWave } from './SoundWave';
 export { IlmekMascot, WelcomeSkyBackdrop } from './IlmekMascot';
 export { usePrefersReducedMotion } from './usePrefersReducedMotion';
 export { VoiceWave } from './VoiceWave';
+export { MOTION, ILMEK_YOLU_SCROLL } from './motionConfig';
+export { useScrollProgress, computeScrollProgress, stageForProgress } from './useScrollProgress';

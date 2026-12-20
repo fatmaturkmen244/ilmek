@@ -15,6 +15,7 @@ import {
 import {
   ANLATIM_TERCIH_METIN,
   DERS_AD,
+  ILMEK_YOLU_METIN,
   KURULUM_METIN,
   RIZA_METIN,
   SES_METIN,
@@ -30,6 +31,7 @@ import {
   VoiceWave,
   WelcomePathIllustration,
 } from '../../ui';
+import { IlmekYoluScene } from './IlmekYoluScene';
 
 type StepId = 'welcome' | 'consent' | 'alias' | 'grade' | 'subjects' | 'prefs' | 'map';
 const STEPS: StepId[] = ['welcome', 'consent', 'alias', 'grade', 'subjects', 'prefs', 'map'];
@@ -244,8 +246,14 @@ export function OnboardingPage() {
           >
             {KURULUM_METIN.baslaDugme}
           </BigButton>
+          <p className="text-center text-sm font-bold text-slate-600">
+            <span aria-hidden="true">↓ </span>
+            {ILMEK_YOLU_METIN.kaydirIpucu}
+          </p>
         </section>
       ) : null}
+
+      {step === 'welcome' ? <IlmekYoluScene onStart={() => setStepIndex(1)} /> : null}
 
       {step === 'consent' ? (
         <section className="space-y-4 rounded-3xl border-2 border-slate-300 bg-white p-6">
