@@ -529,7 +529,7 @@ export function OnboardingPage() {
                   fullWidth
                   onClick={() => {
                     useAppStore.getState().setDefter(pendingDefter);
-                    navigate('/');
+                    navigate('/ogrenci');
                   }}
                 >
                   {KURULUM_METIN.anaEkranaGit}

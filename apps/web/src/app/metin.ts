@@ -18,6 +18,20 @@ export const NAV_METIN = {
   anaSayfa: 'Ana Ekran',
 } as const;
 
+export const ROL_METIN = {
+  baslik: 'Bu cihazı kim kullanacak?',
+  aciklama: 'Seçimin bu cihazda hatırlanır. İstersen Ayarlar ekranından değiştirebilirsin.',
+  ogrenci: 'Öğrenciyim',
+  ogrenciAciklama: 'Yol Defterim, kısa keşif ve görevlerim',
+  ogretmen: 'Öğretmenim',
+  ogretmenAciklama: 'Defter okuma, onay ve devir (PIN ile açılır)',
+  ayarBaslik: 'Cihaz Kullanımı',
+  ayarOgrenci: 'Bu cihaz öğrenci ekranlarını açar.',
+  ayarOgretmen: 'Bu cihaz öğretmen panelini açar.',
+  ayarSecilmedi: 'Bu cihaz için henüz kullanım seçilmedi.',
+  ayarDegistir: 'Kullanım Biçimini Değiştir',
+} as const;
+
 export const CEVRIM_METIN = {
   cevrimici: 'Çevrimiçi',
   cevrimdisi: 'Çevrimdışı',
