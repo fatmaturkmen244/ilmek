@@ -41,8 +41,20 @@ describe('TaskPlayer', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('task-complete')).toBeTruthy();
+      expect(screen.getByTestId('celebration-burst')).toBeTruthy();
     });
     expect(onDone).toHaveBeenCalledWith('ok');
+  });
+
+  it('ilk yanlış denemede ceza yerine yumuşak sarı ipucu kartını açar', () => {
+    render(<TaskPlayer task={TEST_TASK} onDone={vi.fn()} />);
+
+    fireEvent.click(screen.getByTestId('task-next-step'));
+    fireEvent.click(screen.getByTestId('task-next-step'));
+    fireEvent.click(screen.getByTestId('task-option-0'));
+
+    expect(screen.getByTestId('task-gentle-hint')).toBeTruthy();
+    expect(screen.queryByTestId('task-complete')).toBeNull();
   });
 
   it('onDone kaydı tamamlanana kadar data-saved="false" ve kaydediliyor durumunu gösterir', async () => {

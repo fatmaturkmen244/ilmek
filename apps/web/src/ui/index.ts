@@ -8,3 +8,4 @@ export { ProgressDots, type ProgressDotsProps } from './ProgressDots';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { Toast, type ToastProps, type ToastTone } from './Toast';
 export { PrivacyNote, type PrivacyNoteProps } from './PrivacyNote';
+export { CelebrationBurst, type CelebrationBurstProps } from './CelebrationBurst';

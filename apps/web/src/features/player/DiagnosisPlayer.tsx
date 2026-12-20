@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { planNextItem, type DiagAnswer, type DiagKit } from '@ilmek/shared';
 import { SES_METIN, TESHIS_METIN } from '../../app/metin';
 import { useSpeech } from '../../pwa/tts';
-import { BigButton, ProgressDots, ReviewBadge } from '../../ui';
+import { BigButton, CelebrationBurst, ProgressDots, ReviewBadge } from '../../ui';
 
 export interface DiagnosisPlayerProps {
   kit: DiagKit;
@@ -62,13 +62,11 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
   if (completed || !currentItem) {
     return (
       <section
-        className="space-y-4 rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center"
+        className="ilmek-success-glow relative space-y-4 overflow-hidden rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center"
         data-testid="diagnosis-complete"
         data-saved={saved ? 'true' : 'false'}
       >
-        <p aria-hidden="true" className="text-4xl">
-          🌟
-        </p>
+        <CelebrationBurst variant="star" />
         <h2 className="text-2xl font-extrabold text-emerald-950">
           {TESHIS_METIN.tamamlandiBaslik}
         </h2>
