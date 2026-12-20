@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { bump, type MicroTask } from '@ilmek/shared';
 import { ANA_EKRAN_METIN, DERS_AD, GOREV_METIN } from '../../app/metin';
 import { useDefter, useRepo } from '../../store';
-import { BigButton, HomeSkyDecor, IlmekMascot, IlmekStitchBadge, TopicRow } from '../../ui';
+import { BigButton, IlmekMascot, IlmekStitchBadge, TopicRow, WelcomeSkyBackdrop } from '../../ui';
 
 function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -69,21 +69,24 @@ export function StudentHomePage() {
 
   return (
     <div className="space-y-5">
-      <section className="relative overflow-hidden rounded-3xl border-2 border-slate-300 bg-gradient-to-br from-white via-blue-50/40 to-amber-50/40 p-5">
-        <HomeSkyDecor />
-        <div className="relative z-10 flex items-center gap-4">
-          <IlmekMascot />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-blue-800">
-              {ANA_EKRAN_METIN.sinifBilgi(defter.grade)} ·{' '}
-              {defter.subjects.map((s) => DERS_AD[s]).join(', ')}
-            </p>
-            <h1 className="mt-0.5 text-2xl font-extrabold text-slate-950 break-words">
-              {ANA_EKRAN_METIN.selam(defter.alias)}
-            </h1>
+      <section
+        className="relative overflow-hidden overflow-x-hidden rounded-3xl border-2 border-sky-200 bg-white p-5"
+        data-testid="student-welcome-card"
+      >
+        <WelcomeSkyBackdrop />
+        <div className="relative z-10 space-y-3">
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-blue-800">
+                {ANA_EKRAN_METIN.sinifBilgi(defter.grade)} ·{' '}
+                {defter.subjects.map((s) => DERS_AD[s]).join(', ')}
+              </p>
+              <h1 className="mt-1 break-words text-2xl font-extrabold text-slate-950">
+                {ANA_EKRAN_METIN.selam(defter.alias)}
+              </h1>
+            </div>
+            <IlmekMascot className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
           </div>
-        </div>
-        <div className="relative z-10 mt-3">
           <IlmekStitchBadge count={defter.tasks.total} />
         </div>
       </section>
