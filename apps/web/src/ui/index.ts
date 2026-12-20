@@ -9,4 +9,12 @@ export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { Toast, type ToastProps, type ToastTone } from './Toast';
 export { PrivacyNote, type PrivacyNoteProps } from './PrivacyNote';
 export { CelebrationBurst, type CelebrationBurstProps } from './CelebrationBurst';
-export { FormatPrefIcon, IlmekStitchBadge, WelcomePathIllustration } from './IlmekIllustrations';
+export { BalloonCelebration } from './BalloonCelebration';
+export { VoiceWave } from './VoiceWave';
+export {
+  FormatPrefIcon,
+  HomeSkyDecor,
+  IlmekMascot,
+  IlmekStitchBadge,
+  WelcomePathIllustration,
+} from './IlmekIllustrations';

@@ -109,3 +109,79 @@ export function IlmekStitchBadge({ count }: { count: number }) {
     </div>
   );
 }
+
+export function HomeSkyDecor() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* Sol üst hafif pastel bulut */}
+      <svg
+        viewBox="0 0 120 48"
+        className="ilmek-cloud-drift absolute -top-2 right-16 h-10 w-24 opacity-55"
+        fill="none"
+      >
+        <path
+          d="M24 38h68a14 14 0 0 0 2-27.8A20 20 0 0 0 56 12a16 16 0 0 0-30 6 12 12 0 0 0-2 20z"
+          fill="#dbeafe"
+        />
+      </svg>
+      {/* Sağ alt küçük pastel balonlar */}
+      <svg
+        viewBox="0 0 64 76"
+        className="ilmek-cloud-drift absolute -bottom-1 right-2 h-16 w-14 opacity-45"
+        style={{ animationDelay: '1.5s' }}
+        fill="none"
+      >
+        <ellipse cx="22" cy="24" rx="12" ry="15" fill="#fde68a" />
+        <path d="M22 39c-2 6 2 10-1 16" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" />
+        <ellipse cx="44" cy="30" rx="10" ry="13" fill="#fbcfe8" />
+        <path d="M44 43c2 5-2 9 1 14" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
+export function IlmekMascot() {
+  return (
+    <div
+      aria-hidden="true"
+      className="ilmek-mascot-breathe flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-amber-50 shadow-sm"
+      data-testid="ilmek-mascot"
+    >
+      <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none">
+        {/* Yumuşak el sallayan kol */}
+        <g className="ilmek-mascot-wave">
+          <path d="M47 36c6-3 9-8 10-12" stroke="#1d4ed8" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="57" cy="23" r="3.5" fill="#f59e0b" />
+        </g>
+        {/* Sol kol */}
+        <path d="M17 37c-5 2-7 5-8 8" stroke="#1d4ed8" strokeWidth="5" strokeLinecap="round" />
+        {/* İlmek yumağı gövdesi */}
+        <circle cx="32" cy="34" r="18" fill="#2563eb" stroke="#1e40af" strokeWidth="2.5" />
+        {/* Yumak çizgileri */}
+        <path
+          d="M18 26c9-4 19-4 28 0M16 41c10 4 22 4 32 0"
+          stroke="#60a5fa"
+          strokeWidth="2"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+        {/* Üstte küçük sarı ilmek tacı */}
+        <circle cx="32" cy="14" r="4.5" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5" />
+        {/* Neşeli gözler ve gülümseme */}
+        <circle cx="26" cy="32" r="2.6" fill="#ffffff" />
+        <circle cx="38" cy="32" r="2.6" fill="#ffffff" />
+        <circle cx="26.6" cy="31.7" r="1.2" fill="#0f172a" />
+        <circle cx="38.6" cy="31.7" r="1.2" fill="#0f172a" />
+        <path
+          d="M26 39c2.2 3 9.8 3 12 0"
+          stroke="#ffffff"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+        {/* Pembe yanaklar */}
+        <circle cx="21" cy="36.5" r="2.2" fill="#f9a8d4" opacity="0.8" />
+        <circle cx="43" cy="36.5" r="2.2" fill="#f9a8d4" opacity="0.8" />
+      </svg>
+    </div>
+  );
+}
