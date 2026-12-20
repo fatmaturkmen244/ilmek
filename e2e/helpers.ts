@@ -101,13 +101,16 @@ export const E2E_PIN = '2468';
 export async function enterTeacherMode(page: Page, role: 'sender' | 'receiver'): Promise<void> {
   await page.goto('/ogretmen');
   const gate = page.getByTestId('teacher-gate');
+  const roleButton = page.getByTestId(`teacher-role-${role}`);
+  // Sayfa önce "Yükleniyor…" gösterebilir: kapı ya da panel görünene kadar bekle (yarış önlenir).
+  await expect(gate.or(roleButton)).toBeVisible();
   if (await gate.isVisible()) {
     await page.getByTestId('teacher-pin-input').fill(E2E_PIN);
     const confirm = page.getByTestId('teacher-pin-confirm');
     if (await confirm.isVisible()) await confirm.fill(E2E_PIN);
     await page.getByTestId('teacher-pin-submit').click();
   }
-  await page.getByTestId(`teacher-role-${role}`).click();
+  await roleButton.click();
 }
 
 /** Alan öğretmen olarak kodu yapıştırıp okur. */
