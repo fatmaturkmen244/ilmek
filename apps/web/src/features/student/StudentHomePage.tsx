@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { bump, type MicroTask } from '@ilmek/shared';
 import { ANA_EKRAN_METIN, DERS_AD, GOREV_METIN } from '../../app/metin';
 import { useDefter, useRepo } from '../../store';
-import { BigButton, TopicRow } from '../../ui';
+import { BigButton, IlmekStitchBadge, TopicRow } from '../../ui';
 
 function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -69,14 +69,17 @@ export function StudentHomePage() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-3xl border-2 border-slate-300 bg-white p-5">
-        <p className="text-sm font-bold text-blue-800">
-          {ANA_EKRAN_METIN.sinifBilgi(defter.grade)} ·{' '}
-          {defter.subjects.map((s) => DERS_AD[s]).join(', ')}
-        </p>
-        <h1 className="mt-1 text-2xl font-extrabold text-slate-950">
-          {ANA_EKRAN_METIN.selam(defter.alias)}
-        </h1>
+      <section className="space-y-3 rounded-3xl border-2 border-slate-300 bg-white p-5">
+        <div>
+          <p className="text-sm font-bold text-blue-800">
+            {ANA_EKRAN_METIN.sinifBilgi(defter.grade)} ·{' '}
+            {defter.subjects.map((s) => DERS_AD[s]).join(', ')}
+          </p>
+          <h1 className="mt-1 text-2xl font-extrabold text-slate-950">
+            {ANA_EKRAN_METIN.selam(defter.alias)}
+          </h1>
+        </div>
+        <IlmekStitchBadge count={defter.tasks.total} />
       </section>
 
       <section className="space-y-3">

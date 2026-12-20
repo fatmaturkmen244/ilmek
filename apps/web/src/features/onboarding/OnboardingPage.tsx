@@ -22,7 +22,13 @@ import {
 import { useSpeech } from '../../pwa/tts';
 import { useOnlineStatus } from '../../pwa/useOnlineStatus';
 import { AiClientError, useAiClient, useAppStore, useRepo, useSettings } from '../../store';
-import { BigButton, PrivacyNote, ProgressDots } from '../../ui';
+import {
+  BigButton,
+  FormatPrefIcon,
+  PrivacyNote,
+  ProgressDots,
+  WelcomePathIllustration,
+} from '../../ui';
 
 type StepId = 'welcome' | 'consent' | 'alias' | 'grade' | 'subjects' | 'prefs' | 'map';
 const STEPS: StepId[] = ['welcome', 'consent', 'alias', 'grade', 'subjects', 'prefs', 'map'];
@@ -217,13 +223,14 @@ export function OnboardingPage() {
       <ProgressDots total={STEPS.length} current={stepIndex} label="Kurulum ilerlemesi" />
 
       {step === 'welcome' ? (
-        <section className="space-y-5 rounded-3xl border-2 border-slate-300 bg-white p-6">
+        <section className="ilmek-card-enter space-y-5 rounded-3xl border-2 border-slate-300 bg-white p-6">
           <div className="flex items-center gap-3">
             <img src="/icon.svg" alt="" className="h-12 w-12 rounded-2xl" />
             <h1 className="text-2xl font-extrabold text-slate-950">
               {KURULUM_METIN.karsilamaBaslik}
             </h1>
           </div>
+          <WelcomePathIllustration />
           <p className="text-base leading-relaxed text-slate-800">
             {KURULUM_METIN.karsilamaAciklama}
           </p>
@@ -423,7 +430,12 @@ export function OnboardingPage() {
               onClick={() =>
                 speech.speaking ? speech.stop() : speech.speak(KURULUM_METIN.tercihBaslik)
               }
-              className="min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3 text-sm font-bold text-blue-900 cursor-pointer"
+              className={[
+                'min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3 text-sm font-bold text-blue-900 cursor-pointer',
+                speech.speaking ? 'ilmek-voice-pulse' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
               {speech.speaking ? `⏹ ${SES_METIN.durdur}` : `🔊 ${SES_METIN.dinle}`}
             </button>
@@ -438,17 +450,20 @@ export function OnboardingPage() {
                 onClick={() => setFormat(f)}
                 aria-pressed={format === f}
                 className={[
-                  'flex min-h-[56px] w-full flex-col items-start rounded-2xl border-2 px-4 py-3 text-left transition-colors cursor-pointer',
+                  'flex min-h-[60px] w-full items-center gap-3.5 rounded-2xl border-2 px-4 py-3 text-left transition-colors cursor-pointer',
                   format === f
                     ? 'border-blue-800 bg-blue-700 text-white'
                     : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50',
                 ].join(' ')}
               >
-                <span className="text-base font-extrabold">{ANLATIM_TERCIH_METIN[f].baslik}</span>
-                <span
-                  className={`text-xs font-medium ${format === f ? 'text-blue-100' : 'text-slate-600'}`}
-                >
-                  {ANLATIM_TERCIH_METIN[f].aciklama}
+                <FormatPrefIcon format={f} selected={format === f} />
+                <span className="flex flex-col">
+                  <span className="text-base font-extrabold">{ANLATIM_TERCIH_METIN[f].baslik}</span>
+                  <span
+                    className={`text-xs font-medium ${format === f ? 'text-blue-100' : 'text-slate-600'}`}
+                  >
+                    {ANLATIM_TERCIH_METIN[f].aciklama}
+                  </span>
                 </span>
               </button>
             ))}

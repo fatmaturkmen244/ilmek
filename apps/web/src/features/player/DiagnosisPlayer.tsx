@@ -95,7 +95,12 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
         <button
           type="button"
           onClick={() => (speech.speaking ? speech.stop() : speech.speak(spokenText))}
-          className="min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer"
+          className={[
+            'min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
+            speech.speaking ? 'ilmek-voice-pulse' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           data-testid="diagnosis-listen"
         >
           {speech.speaking ? `⏹ ${TESHIS_METIN.dur}` : `🔊 ${TESHIS_METIN.dinle}`}
@@ -114,47 +119,49 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
         </p>
       ) : null}
 
-      {currentItem.passage ? (
-        <div
+      <div key={currentItem.itemId} className="ilmek-card-enter space-y-4">
+        {currentItem.passage ? (
+          <div
+            className={[
+              'rounded-2xl border-2 p-4 text-base leading-relaxed text-slate-900 transition-colors',
+              speech.highlighted ? 'border-blue-700 bg-blue-50' : 'border-slate-200 bg-slate-50',
+            ].join(' ')}
+          >
+            <p className="mb-1 text-xs font-extrabold uppercase tracking-wide text-slate-600">
+              {TESHIS_METIN.soruMetinBaslik}
+            </p>
+            <p>{currentItem.passage}</p>
+          </div>
+        ) : null}
+
+        <h2
           className={[
-            'rounded-2xl border-2 p-4 text-base leading-relaxed text-slate-900 transition-colors',
-            speech.highlighted ? 'border-blue-700 bg-blue-50' : 'border-slate-200 bg-slate-50',
+            'rounded-2xl p-2 text-xl font-extrabold leading-snug text-slate-950 transition-colors',
+            speech.highlighted ? 'bg-blue-50' : '',
           ].join(' ')}
+          data-testid="diagnosis-stem"
         >
-          <p className="mb-1 text-xs font-extrabold uppercase tracking-wide text-slate-600">
-            {TESHIS_METIN.soruMetinBaslik}
-          </p>
-          <p>{currentItem.passage}</p>
+          {currentItem.stem}
+        </h2>
+
+        <div className="space-y-3 pt-1">
+          {currentItem.options.map((opt, idx) => {
+            const choice = idx as 0 | 1 | 2;
+            return (
+              <BigButton
+                key={`${currentItem.itemId}-${idx}`}
+                variant="secondary"
+                fullWidth
+                icon={['A', 'B', 'C'][idx]}
+                disabled={saving}
+                onClick={() => void handleChoose(choice)}
+                data-testid={`diagnosis-option-${idx}`}
+              >
+                {opt}
+              </BigButton>
+            );
+          })}
         </div>
-      ) : null}
-
-      <h2
-        className={[
-          'rounded-2xl p-2 text-xl font-extrabold leading-snug text-slate-950 transition-colors',
-          speech.highlighted ? 'bg-blue-50' : '',
-        ].join(' ')}
-        data-testid="diagnosis-stem"
-      >
-        {currentItem.stem}
-      </h2>
-
-      <div className="space-y-3 pt-1">
-        {currentItem.options.map((opt, idx) => {
-          const choice = idx as 0 | 1 | 2;
-          return (
-            <BigButton
-              key={`${currentItem.itemId}-${idx}`}
-              variant="secondary"
-              fullWidth
-              icon={['A', 'B', 'C'][idx]}
-              disabled={saving}
-              onClick={() => void handleChoose(choice)}
-              data-testid={`diagnosis-option-${idx}`}
-            >
-              {opt}
-            </BigButton>
-          );
-        })}
       </div>
     </section>
   );
