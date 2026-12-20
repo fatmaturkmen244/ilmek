@@ -133,7 +133,12 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
         <button
           type="button"
           onClick={() => (speech.speaking ? speech.stop() : speech.speak(spokenText))}
-          className="min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer"
+          className={[
+            'min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
+            speech.speaking ? 'ilmek-voice-pulse' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           data-testid="task-listen"
         >
           {speech.speaking ? `⏹ ${SES_METIN.durdur}` : `🔊 ${SES_METIN.dinle}`}
@@ -149,7 +154,7 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
       ) : null}
 
       {currentStep ? (
-        <div className="space-y-3">
+        <div key={`step-${stepIdx}`} className="ilmek-card-enter space-y-3">
           <span className="inline-block rounded-full border border-blue-800 bg-blue-50 px-3 py-0.5 text-xs font-extrabold text-blue-900">
             {GOREV_METIN.adimEtiketi[currentStep.kind]}
           </span>
@@ -197,7 +202,7 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div key="mini-check" className="ilmek-card-enter space-y-3">
           <span className="inline-block rounded-full border border-emerald-800 bg-emerald-50 px-3 py-0.5 text-xs font-extrabold text-emerald-900">
             {GOREV_METIN.miniKontrolBaslik}
           </span>

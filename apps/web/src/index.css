@@ -88,6 +88,29 @@
   }
 }
 
+@keyframes ilmek-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ilmek-voice-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(29, 78, 216, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(29, 78, 216, 0);
+  }
+}
+
 .ilmek-star-pop {
   animation: ilmek-star-pop 560ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
 }
@@ -104,11 +127,21 @@
   animation: ilmek-hint-reveal 260ms ease-out both;
 }
 
+.ilmek-card-enter {
+  animation: ilmek-card-enter 190ms ease-out both;
+}
+
+.ilmek-voice-pulse {
+  animation: ilmek-voice-pulse 1.3s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ilmek-star-pop,
   .ilmek-confetti-piece,
   .ilmek-success-glow,
-  .ilmek-hint-reveal {
+  .ilmek-hint-reveal,
+  .ilmek-card-enter,
+  .ilmek-voice-pulse {
     animation: none !important;
   }
 }

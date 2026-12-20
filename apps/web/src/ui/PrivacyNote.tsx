@@ -30,7 +30,12 @@ export function PrivacyNote({ compact = false, showListen = true }: PrivacyNoteP
           <button
             type="button"
             onClick={() => (speaking ? stop() : speak(RIZA_METIN.zorunluMetin))}
-            className="min-h-[44px] shrink-0 rounded-xl border-2 border-blue-700 bg-blue-50 px-3 py-1.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer"
+            className={[
+              'min-h-[44px] shrink-0 rounded-xl border-2 border-blue-700 bg-blue-50 px-3 py-1.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
+              speaking ? 'ilmek-voice-pulse' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             {speaking ? `⏹ ${SES_METIN.durdur}` : `🔊 ${SES_METIN.dinle}`}
           </button>
