@@ -79,6 +79,27 @@ export const RIZA_METIN = {
     'Yapay zekâ kapalıyken sunucuya içerik isteği gönderilmez. Kurulumda konu haritası almak için izin vermen gerekir.',
 } as const;
 
+export const ILMEK_YOLU_METIN = {
+  kaydirIpucu: 'Aşağı kaydır, İlmek’in yolunu gör',
+  sahneBaslik: 'İlmek Yolu',
+  duraklar: [
+    {
+      baslik: 'Yola çıkarken',
+      metin: 'Şehir değişse de öğrendiklerin bu cihazda seninle kalır.',
+    },
+    {
+      baslik: 'İnternetsiz çalışırken',
+      metin: 'İnternet yokken de 5 dakikalık görevlerle kaldığın yerden devam edersin.',
+    },
+    {
+      baslik: 'Yeni sınıfta ilk gün',
+      metin: 'Yol Defterin sayesinde yeni öğretmenin, neler öğrendiğini ilk gün görebilir.',
+    },
+  ],
+  sonCagri: 'Hazırsan ilk ilmeği birlikte atalım!',
+  sonDugme: 'Hadi Başlayalım',
+} as const;
+
 export const KURULUM_METIN = {
   karsilamaBaslik: 'İlmek’e Hoş Geldin',
   karsilamaAciklama:
