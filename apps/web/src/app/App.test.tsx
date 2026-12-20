@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { YolDefteriV1 } from '@ilmek/shared';
 import { createRepo, useAppStore } from '../store';
@@ -34,11 +34,25 @@ describe('App kabuğu ve K4 entegrasyonu', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /İlmek/i })).toBeTruthy();
     });
+    expect(screen.getByTestId('device-role-choice')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('device-role-student'));
     expect(screen.getByTestId('onboarding-start')).toBeTruthy();
     expect(screen.getByTestId('nav-student')).toBeTruthy();
     expect(screen.getByTestId('nav-teacher')).toBeTruthy();
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+
+  it('ilk açılışta "Ben öğretmenim" seçilince PIN kapısı hemen gelir', async () => {
+    localStorage.removeItem('ilmek-cihaz-rolu-secildi');
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppContent />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByTestId('device-role-teacher'));
+    await waitFor(() => expect(screen.getByTestId('teacher-gate')).toBeTruthy());
+    expect(screen.getByTestId('teacher-pin-input')).toBeTruthy();
   });
 
   it('aktif defter varken ana ekranda E2E testid kancalarını (home-start-diagnosis, home-start-task) gösterir', async () => {
