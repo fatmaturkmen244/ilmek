@@ -9,7 +9,7 @@ test('yedek kod alınır, cihaz silinir, koddan defter aynen geri gelir', async 
   await page.getByTestId('clear-all-button').click();
   await page.getByTestId('confirm-dialog-ok').click();
   // Silme cihazın rol seçimini de kaldırır: ana sayfa yeniden sorar
-  await page.getByTestId('role-choose-student').click();
+  await page.getByTestId('device-role-student').click();
   await expect(page.getByTestId('onboarding-start')).toBeVisible();
 
   await page.goto('/ayarlar');

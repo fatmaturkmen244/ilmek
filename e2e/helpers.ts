@@ -29,7 +29,7 @@ export async function waitForServiceWorker(page: Page): Promise<void> {
 /** Ana sayfadaki rol seçicide öğrenciyi seçer (cihaz bunu hatırlar). */
 export async function chooseStudent(page: Page): Promise<void> {
   await page.goto('/');
-  await page.getByTestId('role-choose-student').click();
+  await page.getByTestId('device-role-student').click();
   await expect(page).toHaveURL(/\/ogrenci$/);
 }
 

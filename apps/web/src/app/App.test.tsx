@@ -36,12 +36,12 @@ describe('App kabuğu ve K4 entegrasyonu', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /İlmek/i })).toBeTruthy();
     });
-    expect(screen.getByTestId('role-chooser')).toBeTruthy();
+    expect(screen.getByTestId('device-role-choice')).toBeTruthy();
     // Rol seçilmeden hiçbir panele gezinme sekmesi yok
     expect(screen.queryByTestId('nav-student')).toBeNull();
     expect(screen.queryByTestId('nav-teacher')).toBeNull();
 
-    fireEvent.click(screen.getByTestId('role-choose-student'));
+    fireEvent.click(screen.getByTestId('device-role-student'));
     await waitFor(() => {
       expect(screen.getByTestId('onboarding-start')).toBeTruthy();
     });
@@ -96,9 +96,24 @@ describe('App kabuğu ve K4 entegrasyonu', () => {
 
     fireEvent.click(screen.getByTestId('settings-change-role'));
     await waitFor(() => {
-      expect(screen.getByTestId('role-chooser')).toBeTruthy();
+      expect(screen.getByTestId('device-role-choice')).toBeTruthy();
     });
     expect(getDeviceRole()).toBeNull();
+  });
+
+  it('defteri olan eski kurulum ana sayfada rol sorulmadan öğrenci ana ekranına gider', async () => {
+    const repo = createRepo(`test-legacy-${Math.random()}`);
+    await repo.saveActive(SAMPLE_DEFTER);
+    useAppStore.getState().setRepo(repo);
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppContent />
+      </MemoryRouter>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('home-start-diagnosis')).toBeTruthy();
+    });
+    expect(getDeviceRole()).toBe('ogrenci');
   });
 
   it('eski dönüş adresi (/ogretmen/donus) öğrenci bölümündeki dönüş akışına yönlendirir', async () => {

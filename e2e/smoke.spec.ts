@@ -21,11 +21,11 @@ test('ana sayfa rol seçtirir; her bölüm yalnızca kendi sekmesini gösterir, 
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('role-chooser')).toBeVisible();
+  await expect(page.getByTestId('device-role-choice')).toBeVisible();
   await expect(page.getByTestId('nav-student')).toHaveCount(0);
   await expect(page.getByTestId('nav-teacher')).toHaveCount(0);
 
-  await page.getByTestId('role-choose-teacher').click();
+  await page.getByTestId('device-role-teacher').click();
   await expect(page).toHaveURL(/\/ogretmen$/);
   await expect(page.getByTestId('teacher-gate')).toBeVisible();
   await expect(page.getByTestId('nav-teacher')).toBeVisible();
@@ -38,8 +38,8 @@ test('ana sayfa rol seçtirir; her bölüm yalnızca kendi sekmesini gösterir, 
   // Ayarlar'dan değiştirince ana sayfa yeniden sorar
   await page.getByTestId('nav-settings').click();
   await page.getByTestId('settings-change-role').click();
-  await expect(page.getByTestId('role-chooser')).toBeVisible();
-  await page.getByTestId('role-choose-student').click();
+  await expect(page.getByTestId('device-role-choice')).toBeVisible();
+  await page.getByTestId('device-role-student').click();
   await expect(page.getByTestId('onboarding-start')).toBeVisible();
   await expect(page.getByTestId('nav-teacher')).toHaveCount(0);
 });
