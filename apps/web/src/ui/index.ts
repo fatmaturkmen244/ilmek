@@ -18,3 +18,6 @@ export {
   IlmekStitchBadge,
   WelcomePathIllustration,
 } from './IlmekIllustrations';
+export { MOTION, ILMEK_YOLU_SCROLL } from './motionConfig';
+export { useScrollProgress, computeScrollProgress, stageForProgress } from './useScrollProgress';
+export { usePrefersReducedMotion } from './usePrefersReducedMotion';
