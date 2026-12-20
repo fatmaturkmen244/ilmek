@@ -4,7 +4,14 @@ import type { MicroTask, TaskResult } from '@ilmek/shared';
 import { GOREV_METIN, SES_METIN } from '../../app/metin';
 import { useSpeech } from '../../pwa/tts';
 import { useRepo } from '../../store';
-import { BigButton, CelebrationBurst, ConfirmDialog, ProgressDots } from '../../ui';
+import {
+  BalloonCelebration,
+  BigButton,
+  CelebrationBurst,
+  ConfirmDialog,
+  ProgressDots,
+  SoundWave,
+} from '../../ui';
 
 export interface TaskPlayerProps {
   task: MicroTask;
@@ -83,22 +90,24 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
     return (
       <section
         className={[
-          'relative space-y-4 overflow-hidden rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center',
+          'relative overflow-hidden rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center',
           isStrongSuccess ? 'ilmek-success-glow' : 'ilmek-hint-reveal',
         ].join(' ')}
         data-testid="task-complete"
         data-saved={saved ? 'true' : 'false'}
       >
-        <CelebrationBurst variant={isStrongSuccess ? 'trophy' : 'star'} />
-        <h2 className="text-2xl font-extrabold text-emerald-950">{GOREV_METIN.tebrikBaslik}</h2>
-        <p className="text-base font-semibold text-emerald-900">
-          {saving ? 'İlerlemen cihazına kaydediliyor...' : GOREV_METIN.tebrikAciklama}
-        </p>
-        {feedback ? (
-          <p className="rounded-2xl border border-emerald-700 bg-white p-3.5 text-sm font-semibold text-slate-900">
-            {feedback}
+        <BalloonCelebration>
+          <CelebrationBurst variant={isStrongSuccess ? 'trophy' : 'star'} />
+          <h2 className="text-2xl font-extrabold text-emerald-950">{GOREV_METIN.tebrikBaslik}</h2>
+          <p className="text-base font-semibold text-emerald-900">
+            {saving ? 'İlerlemen cihazına kaydediliyor...' : GOREV_METIN.tebrikAciklama}
           </p>
-        ) : null}
+          {feedback ? (
+            <p className="rounded-2xl border border-emerald-700 bg-white p-3.5 text-sm font-semibold text-slate-900">
+              {feedback}
+            </p>
+          ) : null}
+        </BalloonCelebration>
       </section>
     );
   }
@@ -134,13 +143,14 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
           type="button"
           onClick={() => (speech.speaking ? speech.stop() : speech.speak(spokenText))}
           className={[
-            'min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
+            'inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
             speech.speaking ? 'ilmek-voice-pulse' : '',
           ]
             .filter(Boolean)
             .join(' ')}
           data-testid="task-listen"
         >
+          {speech.speaking ? <SoundWave /> : null}
           {speech.speaking ? `⏹ ${SES_METIN.durdur}` : `🔊 ${SES_METIN.dinle}`}
         </button>
       </div>
@@ -154,7 +164,7 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
       ) : null}
 
       {currentStep ? (
-        <div key={`step-${stepIdx}`} className="ilmek-card-enter space-y-3">
+        <div key={`step-${stepIdx}`} className="ilmek-fade-slide-up space-y-3">
           <span className="inline-block rounded-full border border-blue-800 bg-blue-50 px-3 py-0.5 text-xs font-extrabold text-blue-900">
             {GOREV_METIN.adimEtiketi[currentStep.kind]}
           </span>
@@ -202,7 +212,7 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
           </div>
         </div>
       ) : (
-        <div key="mini-check" className="ilmek-card-enter space-y-3">
+        <div key="mini-check" className="ilmek-fade-slide-up space-y-3">
           <span className="inline-block rounded-full border border-emerald-800 bg-emerald-50 px-3 py-0.5 text-xs font-extrabold text-emerald-900">
             {GOREV_METIN.miniKontrolBaslik}
           </span>

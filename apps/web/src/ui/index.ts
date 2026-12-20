@@ -10,3 +10,11 @@ export { Toast, type ToastProps, type ToastTone } from './Toast';
 export { PrivacyNote, type PrivacyNoteProps } from './PrivacyNote';
 export { CelebrationBurst, type CelebrationBurstProps } from './CelebrationBurst';
 export { FormatPrefIcon, IlmekStitchBadge, WelcomePathIllustration } from './IlmekIllustrations';
+export {
+  BalloonCelebration,
+  BALLOON_COUNT,
+  type BalloonCelebrationProps,
+} from './BalloonCelebration';
+export { SoundWave } from './SoundWave';
+export { IlmekMascot, WelcomeSkyBackdrop } from './IlmekMascot';
+export { usePrefersReducedMotion } from './usePrefersReducedMotion';

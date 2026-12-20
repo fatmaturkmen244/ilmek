@@ -32,7 +32,7 @@ export function BigButton({
     <button
       type={type}
       className={[
-        'inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl border-2 px-5 py-3 text-base font-bold leading-snug transition-colors select-none cursor-pointer disabled:cursor-not-allowed',
+        'inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl border-2 px-5 py-3 text-base font-bold leading-snug transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:active:scale-100 motion-reduce:transition-colors select-none cursor-pointer touch-manipulation disabled:cursor-not-allowed',
         VARIANT_CLASSES[variant],
         fullWidth ? 'w-full' : '',
         className,
