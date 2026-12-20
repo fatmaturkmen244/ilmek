@@ -4,7 +4,7 @@ import type { MicroTask, TaskResult } from '@ilmek/shared';
 import { GOREV_METIN, SES_METIN } from '../../app/metin';
 import { useSpeech } from '../../pwa/tts';
 import { useRepo } from '../../store';
-import { BigButton, ConfirmDialog, ProgressDots } from '../../ui';
+import { BigButton, CelebrationBurst, ConfirmDialog, ProgressDots } from '../../ui';
 
 export interface TaskPlayerProps {
   task: MicroTask;
@@ -21,6 +21,7 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
   const [attempts, setAttempts] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [lastResult, setLastResult] = useState<TaskResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -40,6 +41,7 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
   const currentStep = !isCheckStep ? task.steps[stepIdx] : null;
 
   const completeWith = async (result: TaskResult) => {
+    setLastResult(result);
     setFinished(true);
     setSaving(true);
     try {
@@ -77,15 +79,17 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
   };
 
   if (finished) {
+    const isStrongSuccess = lastResult !== 'retry';
     return (
       <section
-        className="space-y-4 rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center"
+        className={[
+          'relative space-y-4 overflow-hidden rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center',
+          isStrongSuccess ? 'ilmek-success-glow' : 'ilmek-hint-reveal',
+        ].join(' ')}
         data-testid="task-complete"
         data-saved={saved ? 'true' : 'false'}
       >
-        <p aria-hidden="true" className="text-4xl">
-          🎉
-        </p>
+        <CelebrationBurst variant={isStrongSuccess ? 'trophy' : 'star'} />
         <h2 className="text-2xl font-extrabold text-emerald-950">{GOREV_METIN.tebrikBaslik}</h2>
         <p className="text-base font-semibold text-emerald-900">
           {saving ? 'İlerlemen cihazına kaydediliyor...' : GOREV_METIN.tebrikAciklama}
@@ -223,9 +227,13 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
           {feedback ? (
             <p
               role="status"
-              className="rounded-2xl border border-amber-700 bg-amber-50 p-3 text-sm font-bold text-amber-950"
+              className="ilmek-hint-reveal flex items-start gap-2.5 rounded-2xl border-2 border-amber-500 bg-amber-50 p-3.5 text-sm font-bold text-amber-950"
+              data-testid="task-gentle-hint"
             >
-              {feedback}
+              <span aria-hidden="true" className="text-lg leading-none">
+                💡
+              </span>
+              <span>{feedback}</span>
             </p>
           ) : null}
           {saving ? (

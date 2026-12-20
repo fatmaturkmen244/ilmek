@@ -62,6 +62,7 @@ describe('DiagnosisPlayer', () => {
     fireEvent.click(screen.getByTestId('diagnosis-option-1'));
     await waitFor(() => {
       expect(screen.getByTestId('diagnosis-complete')).toBeTruthy();
+      expect(screen.getByTestId('celebration-burst')).toBeTruthy();
     });
     expect(screen.getByText(/Harika! Şimdi birlikte güçlendirelim/i)).toBeTruthy();
     expect(onDone).toHaveBeenCalledTimes(1);
