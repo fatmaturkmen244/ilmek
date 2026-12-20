@@ -364,7 +364,7 @@
     opacity: 0.9;
   }
   100% {
-    transform: translate3d(0, -110px, 0);
+    transform: translate3d(0, -84px, 0);
     opacity: 0;
   }
 }
@@ -396,5 +396,61 @@
   .ilmek-yolu-balloon {
     animation: none !important;
     display: none;
+  }
+}
+
+/* Giriş ekranı: çocuk dostu dokunuşlar (şeker düğme, el sallama, zıplayan ok). */
+.ilmek-candy-button {
+  box-shadow: 0 4px 0 rgb(30 58 138 / 0.85);
+}
+
+.ilmek-candy-button:active {
+  box-shadow: 0 1px 0 rgb(30 58 138 / 0.85);
+  transform: translateY(3px) scale(0.98);
+}
+
+@keyframes ilmek-wave-hand {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10%,
+  30% {
+    transform: rotate(14deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-8deg);
+  }
+}
+
+.ilmek-wave-hand {
+  transform-origin: 70% 80%;
+  animation: ilmek-wave-hand 2.6s ease-in-out 0.6s 2;
+}
+
+@keyframes ilmek-hint-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.ilmek-hint-bounce {
+  animation: ilmek-hint-bounce 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ilmek-wave-hand,
+  .ilmek-hint-bounce {
+    animation: none !important;
+  }
+
+  .ilmek-candy-button:active {
+    transform: none;
   }
 }

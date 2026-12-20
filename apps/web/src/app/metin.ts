@@ -96,6 +96,7 @@ export const ILMEK_YOLU_METIN = {
       metin: 'Yol Defterin sayesinde yeni öğretmenin, neler öğrendiğini ilk gün görebilir.',
     },
   ],
+  sonCagri: 'Hazırsan ilk ilmeği birlikte atalım!',
   sonDugme: 'Hadi Başlayalım',
 } as const;
 

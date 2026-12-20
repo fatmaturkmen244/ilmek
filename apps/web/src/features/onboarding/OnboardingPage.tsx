@@ -32,6 +32,7 @@ import {
   WelcomePathIllustration,
 } from '../../ui';
 import { IlmekYoluScene } from './IlmekYoluScene';
+import { WelcomeDecor } from './WelcomeDecor';
 
 type StepId = 'welcome' | 'consent' | 'alias' | 'grade' | 'subjects' | 'prefs' | 'map';
 const STEPS: StepId[] = ['welcome', 'consent', 'alias', 'grade', 'subjects', 'prefs', 'map'];
@@ -226,15 +227,21 @@ export function OnboardingPage() {
       <ProgressDots total={STEPS.length} current={stepIndex} label="Kurulum ilerlemesi" />
 
       {step === 'welcome' ? (
-        <section className="ilmek-card-enter space-y-5 rounded-3xl border-2 border-slate-300 bg-white p-6">
-          <div className="flex items-center gap-3">
-            <img src="/icon.svg" alt="" className="h-12 w-12 rounded-2xl" />
-            <h1 className="text-2xl font-extrabold text-slate-950">
-              {KURULUM_METIN.karsilamaBaslik}
+        <section className="ilmek-card-enter relative space-y-5 overflow-hidden rounded-3xl border-2 border-sky-200 bg-gradient-to-b from-sky-50 via-white to-amber-50 p-6">
+          <WelcomeDecor />
+          <div className="relative z-10 flex items-center gap-3">
+            <img src="/icon.svg" alt="" className="h-14 w-14 -rotate-6 rounded-2xl shadow-md" />
+            <h1 className="text-[1.7rem] font-extrabold leading-tight text-slate-950">
+              {KURULUM_METIN.karsilamaBaslik}{' '}
+              <span aria-hidden="true" className="ilmek-wave-hand inline-block">
+                👋
+              </span>
             </h1>
           </div>
-          <WelcomePathIllustration />
-          <p className="text-base leading-relaxed text-slate-800">
+          <div className="relative z-10">
+            <WelcomePathIllustration />
+          </div>
+          <p className="relative z-10 text-base font-semibold leading-relaxed text-slate-800">
             {KURULUM_METIN.karsilamaAciklama}
           </p>
           <BigButton
@@ -242,12 +249,15 @@ export function OnboardingPage() {
             fullWidth
             icon="➜"
             onClick={() => setStepIndex(1)}
+            className="ilmek-candy-button relative z-10 text-lg"
             data-testid="onboarding-start"
           >
             {KURULUM_METIN.baslaDugme}
           </BigButton>
-          <p className="text-center text-sm font-bold text-slate-600">
-            <span aria-hidden="true">↓ </span>
+          <p className="relative z-10 flex items-center justify-center gap-1.5 text-center text-sm font-bold text-slate-600">
+            <span aria-hidden="true" className="ilmek-hint-bounce inline-block">
+              ↓
+            </span>
             {ILMEK_YOLU_METIN.kaydirIpucu}
           </p>
         </section>

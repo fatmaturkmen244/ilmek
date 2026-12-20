@@ -9,6 +9,12 @@ import { ILMEK_YOLU_ART } from './ilmekYoluArt';
 const THREAD_PATH =
   'M20 0 C 36 60, 4 120, 20 180 S 36 300, 20 360 S 4 480, 20 540 S 36 660, 20 720';
 const STOP_COLORS = ['#2563eb', '#d97706', '#059669'] as const;
+const STOP_EMOJI = ['🎒', '⭐', '👋'] as const;
+const STOP_CARD_CLASSES = [
+  'border-blue-200 bg-blue-50',
+  'border-amber-200 bg-amber-50',
+  'border-emerald-200 bg-emerald-50',
+] as const;
 
 export interface IlmekYoluSceneProps {
   onStart: () => void;
@@ -29,7 +35,7 @@ export function IlmekYoluScene({ onStart }: IlmekYoluSceneProps) {
     <section
       ref={ref}
       aria-labelledby="ilmek-yolu-baslik"
-      className="relative overflow-x-hidden rounded-3xl border-2 border-slate-200 bg-white px-4 py-6 sm:px-6"
+      className="relative overflow-x-hidden rounded-3xl border-2 border-sky-100 bg-gradient-to-b from-white via-sky-50/60 to-emerald-50/60 px-4 py-6 sm:px-6"
       data-testid="ilmek-yolu-scene"
       data-stage={stage}
     >
@@ -91,14 +97,18 @@ export function IlmekYoluScene({ onStart }: IlmekYoluSceneProps) {
                 ['--ilmek-enter-distance' as string]: `${MOTION.enterDistancePx}px`,
               }}
             >
-              {/* Düğüm (ilmek halkası) */}
+              {/* Düğüm: numaralı ilmek halkası */}
               <span
                 aria-hidden="true"
-                className="ilmek-yolu-knot absolute left-[11px] top-3 h-[22px] w-[22px] rounded-full border-4 bg-white"
-                style={{ borderColor: STOP_COLORS[i] }}
-              />
-              <div className="relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-[#fffdf8] p-3">
-                <div className="flex items-center gap-3">
+                className="ilmek-yolu-knot absolute left-[7px] top-3 flex h-[30px] w-[30px] items-center justify-center rounded-full border-4 border-white text-sm font-extrabold text-white shadow"
+                style={{ backgroundColor: STOP_COLORS[i] }}
+              >
+                {i + 1}
+              </span>
+              <div
+                className={`relative overflow-hidden rounded-3xl border-2 p-3.5 ${STOP_CARD_CLASSES[i] ?? ''}`}
+              >
+                <div className="flex flex-col gap-3 min-[420px]:flex-row min-[420px]:items-center">
                   {art ? (
                     <img
                       src={art}
@@ -108,11 +118,14 @@ export function IlmekYoluScene({ onStart }: IlmekYoluSceneProps) {
                       height={96}
                       loading="lazy"
                       decoding="async"
-                      className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-24 sm:w-24"
+                      className={`ilmek-sticker h-28 w-28 shrink-0 rounded-2xl border-4 border-white object-cover shadow-md min-[420px]:h-24 min-[420px]:w-24 ${i % 2 === 0 ? '-rotate-3' : 'rotate-3'}`}
                     />
                   ) : null}
                   <div className="relative z-10 min-w-0">
-                    <h3 className="text-base font-extrabold text-slate-950">{durak.baslik}</h3>
+                    <h3 className="text-lg font-extrabold text-slate-950">
+                      <span aria-hidden="true">{STOP_EMOJI[i]} </span>
+                      {durak.baslik}
+                    </h3>
                     <p className="mt-1 text-sm font-semibold leading-relaxed text-slate-700">
                       {durak.metin}
                     </p>
@@ -121,12 +134,16 @@ export function IlmekYoluScene({ onStart }: IlmekYoluSceneProps) {
                 {i === 1 && active && !reduced ? <StopBalloons /> : null}
               </div>
               {i === ILMEK_YOLU_METIN.duraklar.length - 1 ? (
-                <div className="mt-4">
+                <div className="mt-5 space-y-3">
+                  <p className="text-center text-base font-extrabold text-emerald-900">
+                    {ILMEK_YOLU_METIN.sonCagri}
+                  </p>
                   <BigButton
                     variant="primary"
                     fullWidth
                     icon="➜"
                     onClick={onStart}
+                    className="ilmek-candy-button text-lg"
                     data-testid="onboarding-start-end"
                   >
                     {ILMEK_YOLU_METIN.sonDugme}
@@ -148,7 +165,7 @@ function StopBalloons() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0"
+      className="pointer-events-none absolute right-0 top-0 h-28 w-24"
       data-testid="ilmek-yolu-balloons"
     >
       {Array.from({ length: count }, (_, i) => (
@@ -157,7 +174,7 @@ function StopBalloons() {
           viewBox="0 0 20 30"
           className="ilmek-yolu-balloon absolute bottom-0 h-7 w-5"
           style={{
-            left: `${4 + i * 7}%`,
+            left: `${10 + i * 28}%`,
             animationDuration: `${MOTION.stopBalloonRiseMs}ms`,
             animationDelay: `${i * 700}ms`,
           }}
