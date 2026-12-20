@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { BigButton } from '../../ui';
 import { useSettings } from '../../store';
 import { checkPin, hasPin, PIN_RE, setPin } from './pin';
-import { unlockTeacher, useTeacherUnlocked } from './unlock';
+import { markDeviceRoleChosen, unlockTeacher, useTeacherUnlocked } from './unlock';
 
 const KIMLIK_NOTU =
   'Bu kilit kimlik doğrulamaz; öğrencinin onay ve imza ekranlarına kazara girmesini önler. PIN yalnızca bu cihazda durur. Unutulursa tek yol tarayıcı verisini silmektir (defter de silinir).';
@@ -34,6 +34,7 @@ export function TeacherGate({ children }: { children: ReactNode }) {
 
   const finish = async () => {
     if (isStudentDevice) await save({ ...settings, role: 'sender' });
+    markDeviceRoleChosen();
     unlockTeacher();
   };
 

@@ -29,6 +29,7 @@ export async function waitForServiceWorker(page: Page): Promise<void> {
 /** Canlı kurulum: rıza + YZ açık, rumuz, 4. sınıf, matematik, tercihler, konu haritası. */
 export async function onboard(page: Page, alias = ALIAS): Promise<void> {
   await page.goto('/');
+  await page.getByTestId('device-role-student').click();
   await page.getByTestId('onboarding-start').click();
   await page.getByTestId('consent-checkbox').check();
   await page.getByTestId('ai-enable-checkbox').check();
