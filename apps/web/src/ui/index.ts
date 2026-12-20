@@ -18,3 +18,4 @@ export {
 export { SoundWave } from './SoundWave';
 export { IlmekMascot, WelcomeSkyBackdrop } from './IlmekMascot';
 export { usePrefersReducedMotion } from './usePrefersReducedMotion';
+export { VoiceWave } from './VoiceWave';
