@@ -10,7 +10,7 @@ import {
   CelebrationBurst,
   ConfirmDialog,
   ProgressDots,
-  SoundWave,
+  VoiceWave,
 } from '../../ui';
 
 export interface TaskPlayerProps {
@@ -90,13 +90,14 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
     return (
       <section
         className={[
-          'relative overflow-hidden rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center',
+          'relative space-y-4 overflow-hidden rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center',
           isStrongSuccess ? 'ilmek-success-glow' : 'ilmek-hint-reveal',
         ].join(' ')}
         data-testid="task-complete"
         data-saved={saved ? 'true' : 'false'}
       >
-        <BalloonCelebration>
+        <BalloonCelebration />
+        <div className="relative z-10 space-y-3">
           <CelebrationBurst variant={isStrongSuccess ? 'trophy' : 'star'} />
           <h2 className="text-2xl font-extrabold text-emerald-950">{GOREV_METIN.tebrikBaslik}</h2>
           <p className="text-base font-semibold text-emerald-900">
@@ -107,7 +108,7 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
               {feedback}
             </p>
           ) : null}
-        </BalloonCelebration>
+        </div>
       </section>
     );
   }
@@ -143,15 +144,21 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
           type="button"
           onClick={() => (speech.speaking ? speech.stop() : speech.speak(spokenText))}
           className={[
-            'inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
+            'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
             speech.speaking ? 'ilmek-voice-pulse' : '',
           ]
             .filter(Boolean)
             .join(' ')}
           data-testid="task-listen"
         >
-          {speech.speaking ? <SoundWave /> : null}
-          {speech.speaking ? `⏹ ${SES_METIN.durdur}` : `🔊 ${SES_METIN.dinle}`}
+          {speech.speaking ? (
+            <>
+              <VoiceWave />
+              <span>{SES_METIN.durdur}</span>
+            </>
+          ) : (
+            <span>🔊 {SES_METIN.dinle}</span>
+          )}
         </button>
       </div>
 
@@ -164,7 +171,7 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
       ) : null}
 
       {currentStep ? (
-        <div key={`step-${stepIdx}`} className="ilmek-fade-slide-up space-y-3">
+        <div key={`step-${stepIdx}`} className="ilmek-card-enter space-y-3">
           <span className="inline-block rounded-full border border-blue-800 bg-blue-50 px-3 py-0.5 text-xs font-extrabold text-blue-900">
             {GOREV_METIN.adimEtiketi[currentStep.kind]}
           </span>
@@ -212,7 +219,7 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
           </div>
         </div>
       ) : (
-        <div key="mini-check" className="ilmek-fade-slide-up space-y-3">
+        <div key="mini-check" className="ilmek-card-enter space-y-3">
           <span className="inline-block rounded-full border border-emerald-800 bg-emerald-50 px-3 py-0.5 text-xs font-extrabold text-emerald-900">
             {GOREV_METIN.miniKontrolBaslik}
           </span>

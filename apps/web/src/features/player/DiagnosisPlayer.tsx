@@ -9,7 +9,7 @@ import {
   CelebrationBurst,
   ProgressDots,
   ReviewBadge,
-  SoundWave,
+  VoiceWave,
 } from '../../ui';
 
 export interface DiagnosisPlayerProps {
@@ -69,11 +69,12 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
   if (completed || !currentItem) {
     return (
       <section
-        className="ilmek-success-glow relative overflow-hidden rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center"
+        className="ilmek-success-glow relative space-y-4 overflow-hidden rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-6 text-center"
         data-testid="diagnosis-complete"
         data-saved={saved ? 'true' : 'false'}
       >
-        <BalloonCelebration>
+        <BalloonCelebration />
+        <div className="relative z-10 space-y-3">
           <CelebrationBurst variant="star" />
           <h2 className="text-2xl font-extrabold text-emerald-950">
             {TESHIS_METIN.tamamlandiBaslik}
@@ -81,7 +82,7 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
           <p className="text-base font-semibold text-emerald-900">
             {saving ? 'Yanıtların cihazına kaydediliyor...' : TESHIS_METIN.tamamlandiAciklama}
           </p>
-        </BalloonCelebration>
+        </div>
       </section>
     );
   }
@@ -105,15 +106,21 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
           type="button"
           onClick={() => (speech.speaking ? speech.stop() : speech.speak(spokenText))}
           className={[
-            'inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
+            'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
             speech.speaking ? 'ilmek-voice-pulse' : '',
           ]
             .filter(Boolean)
             .join(' ')}
           data-testid="diagnosis-listen"
         >
-          {speech.speaking ? <SoundWave /> : null}
-          {speech.speaking ? `⏹ ${TESHIS_METIN.dur}` : `🔊 ${TESHIS_METIN.dinle}`}
+          {speech.speaking ? (
+            <>
+              <VoiceWave />
+              <span>{TESHIS_METIN.dur}</span>
+            </>
+          ) : (
+            <span>🔊 {TESHIS_METIN.dinle}</span>
+          )}
         </button>
       </div>
 
@@ -129,7 +136,7 @@ export function DiagnosisPlayer({ kit, onDone }: DiagnosisPlayerProps) {
         </p>
       ) : null}
 
-      <div key={currentItem.itemId} className="ilmek-fade-slide-up space-y-4">
+      <div key={currentItem.itemId} className="ilmek-card-enter space-y-4">
         {currentItem.passage ? (
           <div
             className={[
