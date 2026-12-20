@@ -4,7 +4,14 @@ import type { MicroTask, TaskResult } from '@ilmek/shared';
 import { GOREV_METIN, SES_METIN } from '../../app/metin';
 import { useSpeech } from '../../pwa/tts';
 import { useRepo } from '../../store';
-import { BigButton, CelebrationBurst, ConfirmDialog, ProgressDots } from '../../ui';
+import {
+  BalloonCelebration,
+  BigButton,
+  CelebrationBurst,
+  ConfirmDialog,
+  ProgressDots,
+  VoiceWave,
+} from '../../ui';
 
 export interface TaskPlayerProps {
   task: MicroTask;
@@ -89,16 +96,19 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
         data-testid="task-complete"
         data-saved={saved ? 'true' : 'false'}
       >
-        <CelebrationBurst variant={isStrongSuccess ? 'trophy' : 'star'} />
-        <h2 className="text-2xl font-extrabold text-emerald-950">{GOREV_METIN.tebrikBaslik}</h2>
-        <p className="text-base font-semibold text-emerald-900">
-          {saving ? 'İlerlemen cihazına kaydediliyor...' : GOREV_METIN.tebrikAciklama}
-        </p>
-        {feedback ? (
-          <p className="rounded-2xl border border-emerald-700 bg-white p-3.5 text-sm font-semibold text-slate-900">
-            {feedback}
+        <BalloonCelebration />
+        <div className="relative z-10 space-y-3">
+          <CelebrationBurst variant={isStrongSuccess ? 'trophy' : 'star'} />
+          <h2 className="text-2xl font-extrabold text-emerald-950">{GOREV_METIN.tebrikBaslik}</h2>
+          <p className="text-base font-semibold text-emerald-900">
+            {saving ? 'İlerlemen cihazına kaydediliyor...' : GOREV_METIN.tebrikAciklama}
           </p>
-        ) : null}
+          {feedback ? (
+            <p className="rounded-2xl border border-emerald-700 bg-white p-3.5 text-sm font-semibold text-slate-900">
+              {feedback}
+            </p>
+          ) : null}
+        </div>
       </section>
     );
   }
@@ -134,14 +144,21 @@ export function TaskPlayer({ task, onDone, onFlagged }: TaskPlayerProps) {
           type="button"
           onClick={() => (speech.speaking ? speech.stop() : speech.speak(spokenText))}
           className={[
-            'min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
+            'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-blue-700 bg-blue-50 px-3.5 text-sm font-bold text-blue-900 hover:bg-blue-100 cursor-pointer',
             speech.speaking ? 'ilmek-voice-pulse' : '',
           ]
             .filter(Boolean)
             .join(' ')}
           data-testid="task-listen"
         >
-          {speech.speaking ? `⏹ ${SES_METIN.durdur}` : `🔊 ${SES_METIN.dinle}`}
+          {speech.speaking ? (
+            <>
+              <VoiceWave />
+              <span>{SES_METIN.durdur}</span>
+            </>
+          ) : (
+            <span>🔊 {SES_METIN.dinle}</span>
+          )}
         </button>
       </div>
 

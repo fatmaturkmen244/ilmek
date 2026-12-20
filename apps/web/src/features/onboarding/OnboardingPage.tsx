@@ -27,6 +27,7 @@ import {
   FormatPrefIcon,
   PrivacyNote,
   ProgressDots,
+  VoiceWave,
   WelcomePathIllustration,
 } from '../../ui';
 
@@ -431,13 +432,20 @@ export function OnboardingPage() {
                 speech.speaking ? speech.stop() : speech.speak(KURULUM_METIN.tercihBaslik)
               }
               className={[
-                'min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-50 px-3 text-sm font-bold text-blue-900 cursor-pointer',
+                'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-blue-700 bg-blue-50 px-3 text-sm font-bold text-blue-900 cursor-pointer',
                 speech.speaking ? 'ilmek-voice-pulse' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
-              {speech.speaking ? `⏹ ${SES_METIN.durdur}` : `🔊 ${SES_METIN.dinle}`}
+              {speech.speaking ? (
+                <>
+                  <VoiceWave />
+                  <span>{SES_METIN.durdur}</span>
+                </>
+              ) : (
+                <span>🔊 {SES_METIN.dinle}</span>
+              )}
             </button>
           </div>
 
