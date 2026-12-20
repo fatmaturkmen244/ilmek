@@ -26,9 +26,16 @@ export async function waitForServiceWorker(page: Page): Promise<void> {
   }
 }
 
-/** Canlı kurulum: rıza + YZ açık, rumuz, 4. sınıf, matematik, tercihler, konu haritası. */
-export async function onboard(page: Page, alias = ALIAS): Promise<void> {
+/** Ana sayfadaki rol seçicide öğrenciyi seçer (cihaz bunu hatırlar). */
+export async function chooseStudent(page: Page): Promise<void> {
   await page.goto('/');
+  await page.getByTestId('role-choose-student').click();
+  await expect(page).toHaveURL(/\/ogrenci$/);
+}
+
+/** Canlı kurulum: rol seçimi (öğrenci), rıza + YZ açık, rumuz, 4. sınıf, matematik, tercihler, konu haritası. */
+export async function onboard(page: Page, alias = ALIAS): Promise<void> {
+  await chooseStudent(page);
   await page.getByTestId('onboarding-start').click();
   await page.getByTestId('consent-checkbox').check();
   await page.getByTestId('ai-enable-checkbox').check();

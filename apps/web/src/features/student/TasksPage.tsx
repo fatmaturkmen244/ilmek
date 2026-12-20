@@ -64,7 +64,7 @@ export function TasksPage() {
     return (
       <section className="space-y-4 rounded-3xl border-2 border-slate-300 bg-white p-6">
         <h1 className="text-xl font-extrabold text-slate-950">{GOREV_METIN.baslik}</h1>
-        <BigButton variant="primary" fullWidth onClick={() => navigate('/')}>
+        <BigButton variant="primary" fullWidth onClick={() => navigate('/ogrenci')}>
           Ana Ekrana Dön
         </BigButton>
       </section>

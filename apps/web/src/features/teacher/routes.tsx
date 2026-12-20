@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react';
+import { Navigate } from 'react-router-dom';
 import { EditPage } from './EditPage';
 import { TeacherGate } from './TeacherGate';
 import { ReceiverPage } from './ReceiverPage';
-import { ReturnPage } from './ReturnPage';
 import { SenderPage } from './SenderPage';
 import { TeacherHome } from './TeacherHome';
 
@@ -45,6 +45,7 @@ export const teacherRoutes: TeacherRoute[] = [
       </TeacherGate>
     ),
   },
-  // Dönüş akışı (teşhis + köprü paketi) öğrencinin işidir; kapı dışında. Onay bağlantısı yalnızca öğretmen erişiminde görünür.
-  { path: '/ogretmen/donus', element: <ReturnPage /> },
+  // Dönüş akışı (teşhis + köprü paketi) öğrencinin işidir: öğrenci bölümünde /ogrenci/donus adresinde açılır.
+  // Eski adres kırılmasın diye oraya yönlendirilir.
+  { path: '/ogretmen/donus', element: <Navigate to="/ogrenci/donus" replace /> },
 ];

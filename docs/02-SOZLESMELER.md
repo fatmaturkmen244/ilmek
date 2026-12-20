@@ -171,7 +171,7 @@ K3 sahibi (`apps/web/src/ui/` ve `features/player/`), K4 kullanır: `AppShell, T
 
 K4 sahibi (`apps/web/src/features/qr/` ve `features/teacher/`), K3 kullanır: `<DefterImportDialog onImported(d, status)>` (kamera/görsel/yapıştır), `<QrDisplay defter>`, `<VerifyBanner status>`.
 
-Rotalar: `/` (kurulum veya ana ekran, K3), `/ogrenci/*` (K3), `/ogretmen/*` (K4), `/ayarlar` (K3). Rota tanımları `apps/web/src/routes.tsx` K3'tedir, K4 `features/teacher/routes.tsx` dışa aktarır, K3 bağlar.
+Rotalar: `/` (rol seçici; cihaz seçilen rolü yerelde hatırlar ve o bölüme yönlendirir, K3), `/ogrenci` (kurulum veya ana ekran) ve `/ogrenci/*` (K3; dönüş akışı `/ogrenci/donus`, sayfası K4'ün `ReturnPage`'i), `/ogretmen/*` (K4; eski `/ogretmen/donus` → `/ogrenci/donus`), `/ayarlar` (K3, ortak). Her bölümün üst çubuğu yalnızca kendi sekmesini gösterir; diğer panele bağlantı yoktur, rol Ayarlar'dan değiştirilir. Rota tanımları `apps/web/src/routes.tsx` K3'tedir, K4 `features/teacher/routes.tsx` dışa aktarır, K3 bağlar.
 
 ## 10. Testler ve kalite kapısı
 

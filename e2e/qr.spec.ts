@@ -8,6 +8,8 @@ test('yedek kod alınır, cihaz silinir, koddan defter aynen geri gelir', async 
 
   await page.getByTestId('clear-all-button').click();
   await page.getByTestId('confirm-dialog-ok').click();
+  // Silme cihazın rol seçimini de kaldırır: ana sayfa yeniden sorar
+  await page.getByTestId('role-choose-student').click();
   await expect(page.getByTestId('onboarding-start')).toBeVisible();
 
   await page.goto('/ayarlar');
@@ -18,7 +20,7 @@ test('yedek kod alınır, cihaz silinir, koddan defter aynen geri gelir', async 
   await page.getByTestId('qr-import-submit').click();
   await expect(page.getByTestId('verify-banner')).toHaveAttribute('data-status', 'unsigned');
 
-  await gotoInApp(page, 'nav-student', '/');
+  await gotoInApp(page, 'nav-student', '/ogrenci');
   await expect(page.getByRole('heading', { name: new RegExp(ALIAS) })).toBeVisible();
   // Geri yüklenen defterin kodu ilk yedekle aynıdır (kayıpsız)
   expect(await exportCode(page)).toBe(code);

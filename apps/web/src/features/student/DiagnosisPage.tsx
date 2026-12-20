@@ -62,7 +62,7 @@ export function DiagnosisPage() {
       <section className="space-y-4 rounded-3xl border-2 border-slate-300 bg-white p-6">
         <h1 className="text-xl font-extrabold text-slate-950">{TESHIS_METIN.baslik}</h1>
         <p className="text-base text-slate-700">{TESHIS_METIN.konuYok}</p>
-        <BigButton variant="primary" fullWidth onClick={() => navigate('/')}>
+        <BigButton variant="primary" fullWidth onClick={() => navigate('/ogrenci')}>
           {TESHIS_METIN.anaEkranaDon}
         </BigButton>
       </section>
@@ -120,7 +120,7 @@ export function DiagnosisPage() {
             <BigButton variant="primary" fullWidth onClick={() => navigate('/ogrenci/gorevler')}>
               {TESHIS_METIN.gorevlereGit}
             </BigButton>
-            <BigButton variant="secondary" fullWidth onClick={() => navigate('/')}>
+            <BigButton variant="secondary" fullWidth onClick={() => navigate('/ogrenci')}>
               {TESHIS_METIN.anaEkranaDon}
             </BigButton>
           </div>

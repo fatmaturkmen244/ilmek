@@ -2,7 +2,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mergeDefter, type VerifyStatus, type YolDefteriV1 } from '@ilmek/shared';
-import { AYARLAR_METIN } from '../../app/metin';
+import { clearDeviceRole, useDeviceRole } from '../../app/deviceRole';
+import { AYARLAR_METIN, ROL_METIN } from '../../app/metin';
+import { lockTeacher } from '../teacher/unlock';
 import { DEFAULT_SETTINGS, useAppStore, useDefter, useRepo, useSettings } from '../../store';
 import { BigButton, ConfirmDialog, PrivacyNote, Toast } from '../../ui';
 import { DefterImportDialog, QrDisplay, VerifyBanner, type ImportInfo } from '../qr';
@@ -12,6 +14,7 @@ export function SettingsPage() {
   const repo = useRepo();
   const { defter, replace } = useDefter();
   const { settings, save: saveSettings } = useSettings();
+  const deviceRole = useDeviceRole();
 
   const [showQr, setShowQr] = useState(false);
   const [showImport, setShowImport] = useState(false);
@@ -54,12 +57,21 @@ export function SettingsPage() {
     setShowImport(false);
   };
 
+  // Rol seçimine dönüş: öğretmen kilidi de kapanır, ana sayfa yeniden rol sorar.
+  const handleChangeRole = () => {
+    lockTeacher();
+    clearDeviceRole();
+    navigate('/');
+  };
+
   const handleClearAll = async () => {
     setDeleteConfirmOpen(false);
     await repo.clearAll();
     useAppStore.getState().setDefter(null);
     useAppStore.getState().setSettings({ ...DEFAULT_SETTINGS });
     useAppStore.getState().setServerAiMode('off');
+    lockTeacher();
+    clearDeviceRole();
     setToast({ text: AYARLAR_METIN.silindiMesaj, tone: 'warning' });
     navigate('/');
   };
@@ -152,6 +164,25 @@ export function SettingsPage() {
             onClose={() => setShowImport(false)}
           />
         ) : null}
+      </section>
+
+      <section className="space-y-4 rounded-3xl border-2 border-slate-300 bg-white p-5">
+        <h2 className="text-lg font-extrabold text-slate-950">{ROL_METIN.ayarBaslik}</h2>
+        <p className="text-sm text-slate-700" data-testid="settings-device-role">
+          {deviceRole === 'ogretmen'
+            ? ROL_METIN.ayarOgretmen
+            : deviceRole === 'ogrenci'
+              ? ROL_METIN.ayarOgrenci
+              : ROL_METIN.ayarSecilmedi}
+        </p>
+        <BigButton
+          variant="secondary"
+          fullWidth
+          onClick={handleChangeRole}
+          data-testid="settings-change-role"
+        >
+          {ROL_METIN.ayarDegistir}
+        </BigButton>
       </section>
 
       <section className="space-y-4 rounded-3xl border-2 border-red-300 bg-red-50/60 p-5">

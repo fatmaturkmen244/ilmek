@@ -64,7 +64,7 @@ export function StudentHomePage() {
         },
       }),
     );
-    navigate('/ogretmen/donus');
+    navigate('/ogrenci/donus');
   };
 
   return (
